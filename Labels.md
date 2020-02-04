@@ -5,6 +5,7 @@ Description of labels for Issues and Pull Requests.
 # `.domain`
 What code the issue affects.
 - <code style="background-color: #c5def5;">.domain.language</code> : The issue relates to the language specification, including syntax, semantics (static or dynamic), or abstract algorithms.
+- <code style="background-color: #d4c5f9;">.domain.core</code>     : The issue relates to the built-in library modules.
 - <code style="background-color: #bfdadc;">.domain.compiler</code> : The issue relates to the compiler behavior and code generation.
 - <code style="background-color: #f9d0c4;">.domain.runtime</code>  : The issue relates to the runtime system, and how a compiled program is executed.
 
@@ -51,4 +52,4 @@ Special states.
 # Other Labels
 - <code style="background-color: #006b75; color: #ffffff;">.question</code>         : A question for clarification or needing help. **Note:** Please consult Q&A sites such as [StackOverflow.com](https://stackoverflow.com) before asking here. Please *do not* open “my code isn’t working” issues here.
 - <code style="background-color: #1d76db; color: #ffffff;">.good-first-issue</code> : A great example of a newcomer’s first submitted issue or PR.
-- <code style="background-color: #d4c5f9; color: #000000;">.meta</code>             : An issue about this project, its repository, the team, branding, publicity, or general direction of development.
+- <code style="background-color: #935100; color: #ffffff;">.meta</code>             : An issue about this project, its repository, the team, branding, publicity, or general direction of development.
