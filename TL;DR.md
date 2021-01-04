@@ -1,6 +1,6 @@
 This page is a quick overview of the Solid language. For details, read the [Reference](../blob/dev/docs/reference/contents.md) and the [Specification](../blob/dev/docs/spec/contents.md).
 
-*Subsections containing “**FUTURE**” describe planned features that are not yet implemented.*
+*Subsections containing “(FUTURE)” describe planned features that are not yet implemented.*
 
 
 
@@ -38,6 +38,14 @@ type `Typė Nāmė` = TypeExpr;
 
 ## Types
 
+### Never
+No values are assignable to the `never` type.
+
+### Void (FUTURE)
+```
+let v: void = functionReturnsNothing()~~; % not an actual value
+```
+
 ### Atoms (FUTURE)
 ```
 let a: .SINGLETON = .SINGLETON;
@@ -50,8 +58,8 @@ let n: null = null;
 
 ### Boolean
 ```
-let b1: bool = true;
-let b2: bool = false;
+let unfixed b: bool = true;
+b = false;
 ```
 
 ### Integer
@@ -155,23 +163,37 @@ anything = 4.2e+1;
 anything = 'forty-two';
 ```
 
+### Unknown
+```
+let anything: obj = any_object;
+let nothing: void = functionReturnsNothing()~~;
+let unfixed literally_anything: unknown = anything;
+literally_anything = nothing;
+```
+
 
 ## Operators
 
 ### Type Operators
 ```
-type Nullish      = A!;    % A | null
+type Voidish      = T?;  % T | void % (FUTURE)
+type Nullish      = T!;  % T | null
+type Exceptionish = T*;  % T | Exception % (FUTURE)
+type Promiseish   = T{}; % T | Promise<T> % (FUTURE)
+
 type Intersection = A & B;
 type Union        = A | B;
 ```
 
 ### Unary Operators
 ```
-let is_falsy: bool = !a; % `true` iff `a` is `null` or `false`
-let is_empty: bool = ?a; % `true` iff `a` is falsy, a zero, or an empty string
+let is_falsy: bool = !a; % `true` iff `a` is `null`, `false`, of type `void`, or an exception
+let is_empty: bool = ?a; % `true` iff `a` is falsy, a zero, or an empty string/collection
 
-let affirm: int | float = +a; % the value of a numeric value, or the length/size of a string or collection
-let negate: int | float = -a;
+let affirm: int | float = +a; % the value of a numeric value, or the length/size of a string/collection
+let negate: int | float = -a; % negates a numeric value only
+
+let `await`: unknown = a~~; % FUTURE
 ```
 
 ### Binary Arithmetic
@@ -222,6 +244,9 @@ let nonidentity: bool = a isnt b;
 42  isnt 42.0;
 ''  ==   '';
 ''  is   ''; % new strings reuse memory
+
+let instanceof:    bool = a :: b; % (FUTURE)
+let notinstanceof: bool = a !: b; % (FUTURE)
 ```
 
 ### Binary Logical
@@ -232,9 +257,14 @@ let or:   obj  = a || b; % short-circuits
 let nor:  bool = a !| b;
 ```
 
+### Binary Pipe (FUTURE)
+```
+let pipe: bool = a ~> b; %% `b(a~~)`, but evaluates and awaits `a` first
+```
+
 ### Conditional Expression
 ```
-let conditional: obj = if a then b else c;
+let conditional: obj = if a then b else c; % short-circuits
 ```
 
 ### Augmented Assignment & Punning (FUTURE)
@@ -329,6 +359,7 @@ let mapping: obj = [
 	2, '2nd' |-> ['what'],
 	1 + 2    |-> [i = ['don’t' |-> 'know']],
 ];
++mapping == 4; % size
 
 mapping.get(1)~~    == 'who';
 mapping.get(2)~~    == mapping.get('2nd')~~;
@@ -353,7 +384,7 @@ let record: [a: int] = [
 
 let mapping: obj = [
 	42             |-> $, % 42 |-> 42
-	42 / 2         |-> $, % 42 / 2 |-> 42 / 2
+	42 / 2         |-> $, % `42 / 2 |-> 42 / 2`, but evaluates the expression only once
 	43, 44.0, '45' |-> $, % 43 |-> 43, 44.0 |-> 44.0, '45' |-> '45'
 ];
 ```
@@ -519,3 +550,8 @@ for index in 1..10 do {
 	incrementing index by 1 each iteration.';
 };
 ```
+
+
+
+## Functions & Promises (FUTURE)
+Promises are results of asynchronous functions.
