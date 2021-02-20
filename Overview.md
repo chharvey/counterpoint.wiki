@@ -1,4 +1,6 @@
-This page is a quick overview of the Solid language. For details, read the [Reference](../blob/dev/docs/reference/contents.md) and the [Specification](../blob/dev/docs/spec/contents.md).
+This page is a quick overview of the Solid language. For details,
+read the [Reference](../blob/dev/docs/reference/contents.md)
+and the [Specification](../blob/dev/docs/spec/contents.md).
 
 *Subsections containing “(FUTURE)” describe planned features that are not yet implemented.*
 
@@ -18,6 +20,7 @@ no nesting %%
 
 ## Declarations & Assignments
 
+
 ### Variables
 ```
 let variable_name: TypeExpr = expr;
@@ -27,6 +30,7 @@ reassignable = other_expr;
 
 let `váriåblė nāmė`: TypeExpr = expr;
 ```
+
 
 ### Type Aliases
 ```
@@ -38,18 +42,23 @@ type `Typė Nāmė` = TypeExpr;
 
 ## Types
 
+
 ### Never
 No values are assignable to the `never` type.
+
 
 ### Void (FUTURE)
 ```
 let v: void = functionReturnsNothing()~~; % not an actual value
+let empty: void = ();
 ```
+
 
 ### Atoms (FUTURE)
 ```
 let a: .SINGLETON = .SINGLETON;
 ```
+
 
 ### Null
 ```
@@ -61,6 +70,7 @@ let n: null = null;
 let unfixed b: bool = true;
 b = false;
 ```
+
 
 ### Integer
 ```
@@ -75,6 +85,7 @@ let hex:  int = \x2a;
 let htd:  int = \z16; % hexatridecimal (base 36)
 ```
 
+
 ### Float
 ```
 let unfixed f: float = 4.2;
@@ -86,7 +97,9 @@ f = 6.28318e2;  % 628.318
 f = 6.28318e-2; % 0.0314159
 ```
 
+
 ### String (FUTURE)
+
 #### String Literals
 ```
 let string: str = 'hello world';
@@ -115,6 +128,7 @@ let with_instring_comments: str = '
 	Use \% to escape a percent sign.
 ';
 ```
+
 #### String Templates
 ```
 let template: str = '''hello world''';
@@ -153,6 +167,7 @@ interp_comment = '''
 ''';
 ```
 
+
 ### Object
 ```
 let unfixed anything: obj = null;
@@ -163,6 +178,7 @@ anything = 4.2e+1;
 anything = 'forty-two';
 ```
 
+
 ### Unknown
 ```
 let anything: obj = any_object;
@@ -172,7 +188,9 @@ literally_anything = nothing;
 ```
 
 
+
 ## Operators
+
 
 ### Type Operators
 ```
@@ -185,6 +203,7 @@ type Intersection = A & B;
 type Union        = A | B;
 ```
 
+
 ### Unary Operators
 ```
 let is_falsy: bool = !a; % `true` iff `a` is `null`, `false`, of type `void`, or an exception
@@ -195,6 +214,7 @@ let negate: int | float = -a; % negates a numeric value only
 
 let `await`: unknown = a~~; % FUTURE
 ```
+
 
 ### Binary Arithmetic
 ```
@@ -218,6 +238,7 @@ let expenontiation: int | float = a ^ b;
 a ^ b ^ c == a ^ (b ^ c);
 ```
 
+
 ### Binary Comparative
 ```
 let less_than:     bool = a < b;
@@ -228,6 +249,7 @@ let greater_than:     bool = a > b;
 let greater_or_equal: bool = a >= b;
 let not_greater:      bool = a !> b;
 ```
+
 
 ### Binary Equality
 ```
@@ -249,6 +271,7 @@ let instanceof:    bool = a :: b; % (FUTURE)
 let notinstanceof: bool = a !: b; % (FUTURE)
 ```
 
+
 ### Binary Logical
 ```
 let and:  obj  = a && b; % short-circuits
@@ -257,49 +280,39 @@ let or:   obj  = a || b; % short-circuits
 let nor:  bool = a !| b;
 ```
 
+
 ### Binary Pipe (FUTURE)
 ```
-let pipe: bool = a ~> b; %% `b(a~~)`, but evaluates and awaits `a` first
+let pipe:   bool = a |> b; % `b.(a)`, but evaluates `a` before `b`
+let `then`: bool = a ~> b;
 ```
+
 
 ### Conditional Expression
 ```
 let conditional: obj = if a then b else c; % short-circuits
 ```
 
-### Augmented Assignment & Punning (FUTURE)
+
+### Augmentation & Punning for Variable Reassignment (FUTURE)
 ```
-x  += expr; % x = x +  (expr)
-x  -= expr; % x = x -  (expr)
-x  *= expr; % x = x *  (expr)
-x  /= expr; % x = x /  (expr)
-x  ^= expr; % x = x ^  (expr)
-x &&= expr; % x = x && (expr)
-x !&= expr; % x = x !& (expr)
-x ||= expr; % x = x || (expr)
-x !|= expr; % x = x !| (expr)
+let x: int = 42;
+
+x  += expr, % x = x +  (expr)
+x &&= expr, % x = x && (expr) % short-circuits
+x ||= expr, % x = x || (expr) % short-circuits
 
 x++; % x += 1
-x--; % x -= 1
 x**; % x *= 2
-x//; % x /= 2
 
-x = $; % x = x
-
-x  += $; % x  += x
-x  -= $; % x  -= x
-x  *= $; % x  *= x
-x  /= $; % x  /= x
-x  ^= $; % x  ^= x
-x &&= $; % x &&= x
-x !&= $; % x !&= x
-x ||= $; % x ||= x
-x !|= $; % x !|= x
+x  = $; % x  = x
+x += $; % x += x
 ```
 
 
 
 ## Data Structures (FUTURE)
+
 
 ### Tuples
 ```
@@ -321,6 +334,7 @@ tuple == tuple;
 tuple is tuple; % a pointer is always referentially identical to itself
 ```
 
+
 ### Records
 ```
 let record: [
@@ -328,9 +342,9 @@ let record: [
 	bravo:   float,
 	charlie: str,
 ] = [
-	alpha   = 3,
-	bravo   = 4.0,
-	charlie = 'five',
+	alpha=   3,
+	bravo=   4.0,
+	charlie= 'five',
 ];
 let a: int   = record.alpha;   % 3
 let b: float = record.bravo;   % 4.0
@@ -338,19 +352,20 @@ let c: str   = record.charlie; % 'five'
 record.charles; % invalid
 
 let delta: int = 16;
-let record1: [delta: int] = [delta = 32];
-let record2: [delta: int] = [delta = delta]; % outer `delta`
+let record1: [delta: int] = [delta= 32];
+let record2: [delta: int] = [delta= delta]; % outer `delta`
 delta   == 16;
-record1 == [delta = 32];
-record2 == [delta = 16];
+record1 == [delta= 32];
+record2 == [delta= 16];
 
 let record: [echo: bool] = [
-	echo = true,
-	echo = false, % override
+	echo= true,
+	echo= false, % override
 ];
-record  == [echo = false];
+record  == [echo= false];
 +record == 1; % size
 ```
+
 
 ### Mappings
 ```
@@ -366,28 +381,6 @@ mapping.get(2)~~    == mapping.get('2nd')~~;
 mapping.get(3)~~!.i == ['don’t' |-> 'know'];
 ```
 
-### Augmented Assignment & Punning for Records & Mappings
-```
-let x: int = 42;
-
-let record: [a: int] = [
-	x  += expr, % x = x +  (expr)
-	x &&= expr, % x = x && (expr) % short-circuits
-	x ||= expr, % x = x || (expr) % short-circuits
-
-	x++; % x += 1
-	x**; % x *= 2
-
-	x  = $; % x  = x % outer `x`
-	x += $; % x += x % outer `x`
-];
-
-let mapping: obj = [
-	42             |-> $, % 42 |-> 42
-	42 / 2         |-> $, % `42 / 2 |-> 42 / 2`, but evaluates the expression only once
-	43, 44.0, '45' |-> $, % 43 |-> 43, 44.0 |-> 44.0, '45' |-> '45'
-];
-```
 
 ### Mutable Types
 ```
@@ -412,13 +405,14 @@ record == [
 ];
 ```
 
+
 ### Constant Collections
 ```
 [3,  4.0, 'five']  isnt [3,  4.0, 'five'];  % regular collections allocate new memory
 [/3, 4.0, 'five'/] is   [/3, 4.0, 'five'/]; % constant collections reuse memory (like strings)
 [3,  4.0, 'five']  ==   [/3, 4.0, 'five'/]; % have the same items
 
-[/alpha = 5/]      is [/alpha = [/3/].0 + 2/];
+[/alpha= 5/]       is [/alpha= [/3/].0 + 2/];
 [/21 * 2 |-> 42./] is [/42 |-> 4.2e+1/];
 
 [/my_var, [3]/]; % ill-formed (cannot contain variables or regular collections)
@@ -427,54 +421,8 @@ let tuple: mutable [int, float, str] = [/3, 4.0, 'five'/]; % invalid (cannot be 
 
 
 
-## Destructuring (FUTURE)
-
-### Destructuring Variables
-```
-let tuple: [int, null, [float]] = [
-	42,
-	null,
-	[2.718_281_828],
-];
-let (a: int, b: null, (e: float)) = tuple;
-a == 42;
-b == null;
-e == 2.718_281_828;
-
-let record: [alpha: int, beta: null, gamma: [f: float]] = [
-	gamma = [f = 1.618_033_989],
-	beta  = null,
-	alpha = 42,
-];
-let (alpha as c: int, beta as $: null, gamma as (f as $: float)) = record;
-c    == 42;
-beta == null;
-f    == 1.618_033_989;
-```
-
-### Destructuring Record Properties
-```
-let tuple: [int, null] = [42, null];
-let record: [
-	alpha:   int,
-	beta:    null,
-	gamma:   bool,
-	delta:   bool,
-	epsilon: null,
-] = [
-	(alpha, beta) = tuple,
-	(epsilon, (gamma), (d as delta)) = [null, [false], [d = true]],
-];
-record.alpha   == 42;
-record.beta    == null;
-record.gamma   == false;
-record.delta   == true;
-record.epsilon == null;
-```
-
-
-
 ## Blocks (FUTURE)
+
 
 ### Conditional Statements
 ```
@@ -507,6 +455,7 @@ unless expression then {
 };
 ```
 
+
 ### While Loops
 ```
 while expression do {
@@ -538,20 +487,83 @@ do {
 } until expression;
 ```
 
+
 ### For Loops
 ```
 for index from start to end by incr do {
-	'run while index is >= start and < end,
-	increasing index by incr each iteration.';
+	'run while `index` is >= `start` and < `end`,
+	increasing `index` by `incr` each iteration,
+	and re-evaluating `end` each time.';
+};
+
+for index from start to end do {
+	'run while `index` is >= `start` and < `end`,
+	incrementing `index` by 1 each iteration,
+	and re-evaluating `end` each time.';
 };
 
 for index in 1..10 do {
-	'run while index is >= 1 and < 10,
-	incrementing index by 1 each iteration.';
+	'run while `index` is >= 1 and < 10,
+	incrementing `index` by 1 each iteration.';
 };
 ```
 
 
 
 ## Functions & Promises (FUTURE)
-Promises are results of asynchronous functions.
+```
+func myFunction(x: int, y: float, z: str): bool {
+	return true;
+}
+
+let promise: {bool} = myFunction.(42, 4.2, '0.42');
+promise != true;
+
+let `await`: bool = promise~~;
+`await` == true;
+
+let call_and_await: bool = myFunction.(42, 4.2, '0.42')~~;
+call_and_await == true;
+
+many.function~~.calls.().and.()~~.awaits.may~~.be.().chained.()~~;
+```
+```
+func implicitReturn(x: int, y: float, z: str): bool => true;
+```
+```
+let my_lambda: (int, float, str) -> {bool} = (x, y, z) { return true; };
+let implicit_return: (int, float, str) -> {bool} = (x, y, z) => true;
+```
+
+
+### Optional Parameters
+```
+func myFunction(
+	required: int,
+	optional1: int = default1,
+	optional2: int = default2,
+	optional3: int = default3,
+): void {
+	required;  % int
+	optional1; % int
+	optional2; % int
+	optional3; % int
+}
+% typeof myFunction == '(int, optional1: int, optional2: int, optional3: int) -> {void}'
+
+myFunction.(a)~~;                                % `myFunction.(a, default1, default2, default3)~~`
+myFunction.(a, b)~~;                             % `myFunction.(a, b, default2, default3)~~`
+myFunction.(a, b, optional2= c)~~;               % `myFunction.(a, b, c, default3)~~`
+myFunction.(a, b, optional3= d)~~;               % `myFunction.(a, b, default2, d)~~`, but evaluates `d` before `default2`
+myFunction.(a, b, optional1= c)~~;               % `myFunction.(a, c, default2, default3)~~`, but evaluates `b` before `c`, then discards `b`
+myFunction.(a, b, optional3= d, optional2= c)~~; % `myFunction.(a, b, c, d)~~`, but evaluates `d` before `c`
+```
+```
+func myFunWithAliases(required: int, optional1 as $: int = default1, optional2 as opt2: int = default2): void {
+	required;  % int
+	optional1; % int
+	optional2; %> ReferenceError
+	opt2;      % int
+}
+% typeof myFunWithAliases == '(int, optional1: int, optional2: int) -> {void}'
+```
