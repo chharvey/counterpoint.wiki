@@ -7,7 +7,7 @@ and the [Specification](../blob/dev/docs/spec/contents.md).
 
 
 ## Comments
-```
+```cp
 % line comment (no line breaks)
 
 %% block
@@ -22,7 +22,7 @@ no nesting %%
 
 
 ### Variables
-```
+```cp
 let variable_name: TypeExpr = expr;
 
 let unfixed reassignable: TypeExpr = expr;
@@ -33,7 +33,7 @@ let `váriåblė nāmė`: TypeExpr = expr;
 
 
 ### Type Aliases
-```
+```cp
 type TypeName = TypeExpr;
 type `Typė Nāmė` = TypeExpr;
 ```
@@ -45,35 +45,37 @@ type `Typė Nāmė` = TypeExpr;
 
 ### Never
 No values are assignable to the `never` type.
+```cp
+functionFails()~~; % never completes evaluation
+```
 
 
 ### Void (FUTURE)
-```
-let v: void = functionReturnsNothing()~~; % not an actual value
-let empty: void = ();
+```cp
+functionReturnsNothing()~~; % completes evaluation, but not an actual value
 ```
 
 
 ### Atoms (FUTURE)
-```
+```cp
 let a: .SINGLETON = .SINGLETON;
 ```
 
 
 ### Null
-```
+```cp
 let n: null = null;
 ```
 
 ### Boolean
-```
+```cp
 let unfixed b: bool = true;
 b = false;
 ```
 
 
 ### Integer
-```
+```cp
 let unfixed i: int = 42;
 i = -42;
 i = 42_000;
@@ -87,7 +89,7 @@ let htd:  int = \z16; % hexatridecimal (base 36)
 
 
 ### Float
-```
+```cp
 let unfixed f: float = 4.2;
 f = 42.;
 f = 0.42;
@@ -101,7 +103,7 @@ f = 6.28318e-2; % 0.0314159
 ### String (FUTURE)
 
 #### String Literals
-```
+```cp
 let string: str = 'hello world';
 
 let with_line_feed: str = 'hello
@@ -130,7 +132,7 @@ let with_instring_comments: str = '
 ```
 
 #### String Templates
-```
+```cp
 let template: str = '''hello world''';
 
 let with_line_feed: str = '''hello
@@ -169,7 +171,7 @@ interp_comment = '''
 
 
 ### Object
-```
+```cp
 let unfixed anything: obj = null;
 anything = .FORTY_TWO;
 anything = true;
@@ -180,11 +182,9 @@ anything = 'forty-two';
 
 
 ### Unknown
-```
+```cp
 let anything: obj = any_object;
-let nothing: void = functionReturnsNothing()~~;
-let unfixed literally_anything: unknown = anything;
-literally_anything = nothing;
+let literally_anything: unknown = anything;
 ```
 
 
@@ -193,11 +193,11 @@ literally_anything = nothing;
 
 
 ### Type Operators
-```
-type Voidish      = T?;  % T | void % (FUTURE)
-type Nullish      = T!;  % T | null
-type Exceptionish = T*;  % T | Exception % (FUTURE)
-type Promiseish   = T{}; % T | Promise<T> % (FUTURE)
+```cp
+type Nullish      = T?;  % T | null
+type Exceptionish = T!;  % T | Exception % (FUTURE)
+type PromiseOf    = {T}; % Promise.<T> % (FUTURE)
+type GeneratorOf  = T*;  % Generator.<T> % (FUTURE)
 
 type Intersection = A & B;
 type Union        = A | B;
@@ -205,19 +205,19 @@ type Union        = A | B;
 
 
 ### Unary Operators
-```
+```cp
 let is_falsy: bool = !a; % `true` iff `a` is `null`, `false`, of type `void`, or an exception
 let is_empty: bool = ?a; % `true` iff `a` is falsy, a zero, or an empty string/collection
 
 let affirm: int | float = +a; % the value of a numeric value, or the length/size of a string/collection
 let negate: int | float = -a; % negates a numeric value only
 
-let `await`: unknown = a~~; % FUTURE
+let `await`: unknown = a~~; % (FUTURE)
 ```
 
 
 ### Binary Arithmetic
-```
+```cp
 let addition:       int | float = a + b;
 let subtraction:    int | float = a - b;
 let multiplication: int | float = a * b;
@@ -240,7 +240,7 @@ a ^ b ^ c == a ^ (b ^ c);
 
 
 ### Binary Comparative
-```
+```cp
 let less_than:     bool = a < b;
 let less_or_equal: bool = a <= b;
 let not_less:      bool = a !< b;
@@ -248,32 +248,33 @@ let not_less:      bool = a !< b;
 let greater_than:     bool = a > b;
 let greater_or_equal: bool = a >= b;
 let not_greater:      bool = a !> b;
+
+let instanceof:    bool = a is b;   % (FUTURE)
+let notinstanceof: bool = a isnt b; % (FUTURE)
 ```
 
 
 ### Binary Equality
-```
+```cp
+let identity:    bool = a === b;
+let nonidentity: bool = a !== b;
 let equality:    bool = a == b;
 let inequality:  bool = a != b;
-let identity:    bool = a is b;
-let nonidentity: bool = a isnt b;
 
-0   ==   -0;
-0   is   -0;
-0.0 ==   -0.0;
-0.0 isnt -0.0;
-42  ==   42.0;
-42  isnt 42.0;
-''  ==   '';
-''  is   ''; % new strings reuse memory
+0   === -0;
+0   ==  -0;
+0.0 !== -0.0; % -0.0 and 0.0 are not identical
+0.0 ==  -0.0;
+42  !== 42.0;
+42  ==  42.0;
+''  === '';   % new strings reuse memory
+''  ==  '';
 
-let instanceof:    bool = a :: b; % (FUTURE)
-let notinstanceof: bool = a !: b; % (FUTURE)
 ```
 
 
 ### Binary Logical
-```
+```cp
 let and:  obj  = a && b; % short-circuits
 let nand: bool = a !& b;
 let or:   obj  = a || b; % short-circuits
@@ -282,31 +283,28 @@ let nor:  bool = a !| b;
 
 
 ### Binary Pipe (FUTURE)
-```
+```cp
 let pipe:   bool = a |> b; % `b.(a)`, but evaluates `a` before `b`
 let `then`: bool = a ~> b;
 ```
 
 
 ### Conditional Expression
-```
+```cp
 let conditional: obj = if a then b else c; % short-circuits
 ```
 
 
-### Augmentation & Punning for Variable Reassignment (FUTURE)
-```
+### Augmentation for Variable Reassignment (FUTURE)
+```cp
 let x: int = 42;
 
-x  += expr, % x = x +  (expr)
-x &&= expr, % x = x && (expr) % short-circuits
-x ||= expr, % x = x || (expr) % short-circuits
+x  += expr; % x = x +  (expr)
+x &&= expr; % x = x && (expr) % short-circuits
+x ||= expr; % x = x || (expr) % short-circuits
 
 x++; % x += 1
 x**; % x *= 2
-
-x  = $; % x  = x
-x += $; % x += x
 ```
 
 
@@ -315,7 +313,7 @@ x += $; % x += x
 
 
 ### Tuples
-```
+```cp
 let tuple: [int, float, str] = [3, 4.0, 'five'];
 let a: int   = tuple.0; % 3
 let b: float = tuple.1; % 4.0
@@ -328,15 +326,15 @@ tuple.-2 == tuple.[1];
 tuple.3;  % invalid
 tuple.-4; % invalid
 
-[3, 4.0, 'five'] ==   [3, 4.0, 'five']; % equal
-[3, 4.0, 'five'] isnt [3, 4.0, 'five']; % but not referentially identical
-tuple == tuple;
-tuple is tuple; % a pointer is always referentially identical to itself
+[3, 4.0, 'five'] ==  [3, 4.0, 'five']; % equal
+[3, 4.0, 'five'] !== [3, 4.0, 'five']; % but not referentially identical
+tuple ==  tuple;
+tuple === tuple; % a pointer is always referentially identical to itself
 ```
 
 
 ### Records
-```
+```cp
 let record: [
 	alpha:   int,
 	bravo:   float,
@@ -362,19 +360,19 @@ let record: [echo: bool] = [
 	echo= true,
 	echo= false, % override
 ];
-record  == [echo= false];
-+record == 1; % size
+record == [echo= false];
+record.count == 1; % size
 ```
 
 
 ### Mappings
-```
+```cp
 let mapping: obj = [
 	1        |-> 'who',
 	2, '2nd' |-> ['what'],
-	1 + 2    |-> [i = ['don’t' |-> 'know']],
+	1 + 2    |-> [i= ['don’t' |-> 'know']],
 ];
-+mapping == 4; % size
+mapping.count == 4; % size
 
 mapping.get(1)~~    == 'who';
 mapping.get(2)~~    == mapping.get('2nd')~~;
@@ -382,8 +380,19 @@ mapping.get(3)~~!.i == ['don’t' |-> 'know'];
 ```
 
 
-### Mutable Types
+### Punning for Record Properties (FUTURE)
+```cp
+let x: int = 42;
+
+[
+	y= 43,
+	x$,    % x= x
+];
 ```
+
+
+### Mutable Types
+```cp
 let tuple: mutable [int, float, str] = [3, 4.0, 'five'];
 tuple.0 = 6;
 tuple == [6, 4.0, 'five'];
@@ -393,27 +402,46 @@ let record: mutable [
 	bravo:   float,
 	charlie: str,
 ] = [
-	alpha   = 3,
-	bravo   = 4.0,
-	charlie = 'five',
+	alpha=   3,
+	bravo=   4.0,
+	charlie= 'five',
 ];
 record.alpha = 6;
 record == [
-	alpha   = 6,
-	bravo   = 4.0,
-	charlie = 'five',
+	alpha=   6,
+	bravo=   4.0,
+	charlie= 'five',
 ];
+```
+
+
+### Optional Entries
+```cp
+let tuple: mutable [int, float, ?:str] = [3, 4.0];
+tuple.2;  % `str | void`; might cause a runtime error
+tuple?.2; % `str | null`; no runtime error
+tuple.2 = 'five';
+
+let record: mutable [
+	alpha?:  int,
+	bravo:   float,
+	charlie: str,
+] = [
+	bravo=   4.0,
+	charlie= 'five',
+];
+record.alpha = 6;
 ```
 
 
 ### Constant Collections
-```
-[3,  4.0, 'five']  isnt [3,  4.0, 'five'];  % regular collections allocate new memory
-[/3, 4.0, 'five'/] is   [/3, 4.0, 'five'/]; % constant collections reuse memory (like strings)
-[3,  4.0, 'five']  ==   [/3, 4.0, 'five'/]; % have the same items
+```cp
+[3,  4.0, 'five']  !== [3,  4.0, 'five'];  % regular collections allocate new memory
+[/3, 4.0, 'five'/] === [/3, 4.0, 'five'/]; % constant collections reuse memory (like strings)
+[3,  4.0, 'five']  ==  [/3, 4.0, 'five'/]; % have the same items
 
-[/alpha= 5/]       is [/alpha= [/3/].0 + 2/];
-[/21 * 2 |-> 42./] is [/42 |-> 4.2e+1/];
+[/alpha= 5/]       === [/alpha= [/3/].0 + 2/];
+[/21 * 2 |-> 42./] === [/42 |-> 4.2e+1/];
 
 [/my_var, [3]/]; % ill-formed (cannot contain variables or regular collections)
 let tuple: mutable [int, float, str] = [/3, 4.0, 'five'/]; % invalid (cannot be mutable)
@@ -425,7 +453,7 @@ let tuple: mutable [int, float, str] = [/3, 4.0, 'five'/]; % invalid (cannot be 
 
 
 ### Conditional Statements
-```
+```cp
 if expression then {
 	run_if_true;
 } else {
@@ -457,7 +485,7 @@ unless expression then {
 
 
 ### While Loops
-```
+```cp
 while expression do {
 	repeat_as_long_as_true;
 	if loop_should_end then {
@@ -489,7 +517,7 @@ do {
 
 
 ### For Loops
-```
+```cp
 for index from start to end by incr do {
 	'run while `index` is >= `start` and < `end`,
 	increasing `index` by `incr` each iteration,
@@ -511,7 +539,7 @@ for index in 1..10 do {
 
 
 ## Functions & Promises (FUTURE)
-```
+```cp
 func myFunction(x: int, y: float, z: str): bool {
 	return true;
 }
@@ -525,31 +553,59 @@ let `await`: bool = promise~~;
 let call_and_await: bool = myFunction.(42, 4.2, '0.42')~~;
 call_and_await == true;
 
+let call_and_await_named: bool = myFunction.(42, z= '0.42', y= 4.2)~~;
+
 many.function~~.calls.().and.()~~.awaits.may~~.be.().chained.()~~;
 ```
-```
+```cp
 func implicitReturn(x: int, y: float, z: str): bool => true;
 ```
-```
+```cp
 let my_lambda: (int, float, str) -> {bool} = (x, y, z) { return true; };
 let implicit_return: (int, float, str) -> {bool} = (x, y, z) => true;
+my_lambda.(42, 4.2, '0.42')~~;
+my_lambda.(x= 42, y= 4.2, z= '0.42')~~; % invalid
+
+let implicit_return_named: (x: int, y: float, z: str) -> {bool} = (x, y, z) => true;
+implicit_return_named.(x= 42, y= 4.2, z= '0.42')~~;
+implicit_return_named.(42, 4.2, '0.42')~~;          % also valid
+
+let implicit_return_named_aliases: (x: int, y: float, z: str) -> {bool} = (x as a, y as b, z as c) {
+	x; y; z; %> ReferenceErrors
+	a; b; c; % valid
+	return true;
+};
+implicit_return_named_aliases.(x= 42, y= 4.2, z= '0.42')~~;
+```
+
+
+### Punning for Funcion Calls (FUTURE)
+```cp
+let x: int = 42;
+
+f.(
+	44,
+	y= 43,
+	x$,    % x= x
+);
 ```
 
 
 ### Optional Parameters
-```
+```cp
 func myFunction(
 	required: int,
 	optional1: int = default1,
 	optional2: int = default2,
-	optional3: int = default3,
+	optional3 as opt3: int = default3,
 ): void {
 	required;  % int
 	optional1; % int
 	optional2; % int
-	optional3; % int
+	optional3; %> ReferenceError
+	opt3;      % int
 }
-% typeof myFunction == '(int, optional1: int, optional2: int, optional3: int) -> {void}'
+% typeof myFunction == '(required: int, optional1?: int, optional2?: int, optional3?: int) -> {void}'
 
 myFunction.(a)~~;                                % `myFunction.(a, default1, default2, default3)~~`
 myFunction.(a, b)~~;                             % `myFunction.(a, b, default2, default3)~~`
@@ -557,13 +613,4 @@ myFunction.(a, b, optional2= c)~~;               % `myFunction.(a, b, c, default
 myFunction.(a, b, optional3= d)~~;               % `myFunction.(a, b, default2, d)~~`, but evaluates `d` before `default2`
 myFunction.(a, b, optional1= c)~~;               % `myFunction.(a, c, default2, default3)~~`, but evaluates `b` before `c`, then discards `b`
 myFunction.(a, b, optional3= d, optional2= c)~~; % `myFunction.(a, b, c, d)~~`, but evaluates `d` before `c`
-```
-```
-func myFunWithAliases(required: int, optional1 as $: int = default1, optional2 as opt2: int = default2): void {
-	required;  % int
-	optional1; % int
-	optional2; %> ReferenceError
-	opt2;      % int
-}
-% typeof myFunWithAliases == '(int, optional1: int, optional2: int) -> {void}'
 ```
