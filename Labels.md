@@ -44,8 +44,8 @@ Do not work any further on the issue.
 
 # `.state`
 Special states.
-- <code style="background-color: #ff9300; color: #000000;">.state.wip</code>     [neon pink]   : The issue/proposal is a work-in-progress. More information/finalizing is needed before any development work may be done.
-- <code style="background-color: #FF2F92; color: #000000;">.state.blocked</code> [neon orange] : The issue is waiting on something else before it can proceed.
+- <code style="background-color: #ff9300; color: #000000;">.state.wip</code>     [neon orange] : The issue/proposal is a work-in-progress. More information/finalizing is needed before any development work may be done.
+- <code style="background-color: #ff2f92; color: #000000;">.state.blocked</code> [neon pink]   : The issue is waiting on something else before it can proceed.
 
 
 
