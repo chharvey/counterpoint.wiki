@@ -46,13 +46,13 @@ type `Typė Nāmė` = TypeExpr;
 ### Never
 No values are assignable to the `never` type.
 ```cp
-functionFails()~~; % never completes evaluation
+functionFails(); % never completes evaluation
 ```
 
 
 ### Void (FUTURE)
 ```cp
-functionReturnsNothing()~~; % completes evaluation, but not an actual value
+functionReturnsNothing(); % completes evaluation, but not an actual value
 ```
 
 
@@ -66,6 +66,7 @@ let a: .SINGLETON = .SINGLETON;
 ```cp
 let n: null = null;
 ```
+
 
 ### Boolean
 ```cp
@@ -194,10 +195,10 @@ let literally_anything: unknown = anything;
 
 ### Type Operators
 ```cp
-type Nullish      = T?;  % T | null
-type Exceptionish = T!;  % T | Exception % (FUTURE)
-type PromiseOf    = {T}; % Promise.<T> % (FUTURE)
-type GeneratorOf  = T*;  % Generator.<T> % (FUTURE)
+type Nullish      = T?; % T | null
+type Exceptionish = T!; % T | Exception % (FUTURE)
+type GeneratorOf  = T*; % Generator.<T> % (FUTURE)
+type PromiseOf = Promise.<T>; % shorthand TBD % (FUTURE)
 
 type Intersection = A & B;
 type Union        = A | B;
@@ -209,7 +210,7 @@ type Union        = A | B;
 let is_falsy: bool = !a; % `true` iff `a` is `null`, `false`, of type `void`, or an exception
 let is_empty: bool = ?a; % `true` iff `a` is falsy, a zero, or an empty string/collection
 
-let affirm: int | float = +a; % the value of a numeric value, or the length/size of a string/collection
+let affirm: int | float = +a; % the value of a numeric value, (and maybe the length/size of a string/collection (FUTURE))
 let negate: int | float = -a; % negates a numeric value only
 
 let `await`: unknown = a~~; % (FUTURE)
@@ -269,7 +270,6 @@ let inequality:  bool = a != b;
 42  ==  42.0;
 ''  === '';   % new strings reuse memory
 ''  ==  '';
-
 ```
 
 
@@ -302,9 +302,6 @@ let x: int = 42;
 x  += expr; % x = x +  (expr)
 x &&= expr; % x = x && (expr) % short-circuits
 x ||= expr; % x = x || (expr) % short-circuits
-
-x++; % x += 1
-x**; % x *= 2
 ```
 
 
@@ -365,18 +362,49 @@ record.count == 1; % size
 ```
 
 
-### Mappings
+### Lists
 ```cp
-let mapping: obj = [
-	1        |-> 'who',
-	2, '2nd' |-> ['what'],
-	1 + 2    |-> [i= ['don’t' |-> 'know']],
-];
-mapping.count == 4; % size
+let list: (int | float | str)[] = List.<int | float | str>([3, 4.0, 'five']);
+let a: int | float | str = list.0; % 3
+let b: int | float | str = list.1; % 4.0
+let c: int | float | str = list.2; % 'five'
+```
 
-mapping.get(1)~~    == 'who';
-mapping.get(2)~~    == mapping.get('2nd')~~;
-mapping.get(3)~~!.i == ['don’t' |-> 'know'];
+
+### Hashes
+```cp
+let hash: [:int | float | str] = Hash.<int | float | str>([
+	alpha=   3,
+	bravo=   4.0,
+	charlie= 'five',
+]);
+let a: int | float | str = hash.alpha;   % 3
+let b: int | float | str = hash.bravo;   % 4.0
+let c: int | float | str = hash.charlie; % 'five'
+```
+
+
+### Sets
+```cp
+let set: (int | [float] | str){} = Set.<int | [float]| str>([3, [4.0], 'five']);
+set.has.(3);     % true
+set.has.([4.0]); % false (not identical)
+set.count == 3;  % size
+```
+
+
+### Maps
+```cp
+let map: {int | str -> str | [str] | [i= {str -> str}]} = {
+	1     -> 'who',
+	'2nd' -> ['what'],
+	1 + 2 -> [i= {'don’t' -> 'know'}],
+};
+map.count == 4; % size
+
+map.get(1)    == 'who';
+map.get(2).0  == 'what';
+map.get(3)!.i == {'don’t' -> 'know'};
 ```
 
 
@@ -544,16 +572,28 @@ func myFunction(x: int, y: float, z: str): bool {
 	return true;
 }
 
-let promise: {bool} = myFunction.(42, 4.2, '0.42');
-promise != true;
+let result: bool = myFunction.(42, 4.2, '0.42');
+result == true;
 
+let call_named: bool = myFunction.(42, z= '0.42', y= 4.2);
+
+func async myAsyncFunction(x: int, y: float, z: str): bool {
+	let xx: int   | Promise.<int>   = x;
+	let yy: float | Promise.<float> = y;
+	let zz: str   | Promise.<str>   = z;
+	let await_x: int   = x~~;
+	let await_y: float = y~~;
+	let await_z: str   = z~~;
+	return true;
+}
+
+let promise: Promise.<bool> = myAsyncFunction.(42, 4.2, '0.42');
+promise != true;
 let `await`: bool = promise~~;
 `await` == true;
 
-let call_and_await: bool = myFunction.(42, 4.2, '0.42')~~;
+let call_and_await: bool = myAsyncFunction.(42, 4.2, '0.42')~~;
 call_and_await == true;
-
-let call_and_await_named: bool = myFunction.(42, z= '0.42', y= 4.2)~~;
 
 many.function~~.calls.().and.()~~.awaits.may~~.be.().chained.()~~;
 ```
@@ -561,21 +601,21 @@ many.function~~.calls.().and.()~~.awaits.may~~.be.().chained.()~~;
 func implicitReturn(x: int, y: float, z: str): bool => true;
 ```
 ```cp
-let my_lambda: (int, float, str) -> {bool} = (x, y, z) { return true; };
-let implicit_return: (int, float, str) -> {bool} = (x, y, z) => true;
-my_lambda.(42, 4.2, '0.42')~~;
-my_lambda.(x= 42, y= 4.2, z= '0.42')~~; % invalid
+let my_lambda: (int, float, str) => bool = (x, y, z) { return true; };
+let implicit_return: (int, float, str) => bool = (x, y, z) => true;
+my_lambda.(42, 4.2, '0.42');          % valid
+my_lambda.(x= 42, y= 4.2, z= '0.42'); % invalid
 
-let implicit_return_named: (x: int, y: float, z: str) -> {bool} = (x, y, z) => true;
-implicit_return_named.(x= 42, y= 4.2, z= '0.42')~~;
-implicit_return_named.(42, 4.2, '0.42')~~;          % also valid
+let implicit_return_named: (x: int, y: float, z: str) => bool = (x, y, z) => true;
+implicit_return_named.(x= 42, y= 4.2, z= '0.42'); % valid
+implicit_return_named.(42, 4.2, '0.42');          % also valid
 
-let implicit_return_named_aliases: (x: int, y: float, z: str) -> {bool} = (x as a, y as b, z as c) {
+let implicit_return_named_aliases: (x: int, y: float, z: str) => bool = (x as a, y as b, z as c) {
 	x; y; z; %> ReferenceErrors
 	a; b; c; % valid
 	return true;
 };
-implicit_return_named_aliases.(x= 42, y= 4.2, z= '0.42')~~;
+implicit_return_named_aliases.(x= 42, y= 4.2, z= '0.42');
 ```
 
 
@@ -607,10 +647,10 @@ func myFunction(
 }
 % typeof myFunction == '(required: int, optional1?: int, optional2?: int, optional3?: int) -> {void}'
 
-myFunction.(a)~~;                                % `myFunction.(a, default1, default2, default3)~~`
-myFunction.(a, b)~~;                             % `myFunction.(a, b, default2, default3)~~`
-myFunction.(a, b, optional2= c)~~;               % `myFunction.(a, b, c, default3)~~`
-myFunction.(a, b, optional3= d)~~;               % `myFunction.(a, b, default2, d)~~`, but evaluates `d` before `default2`
-myFunction.(a, b, optional1= c)~~;               % `myFunction.(a, c, default2, default3)~~`, but evaluates `b` before `c`, then discards `b`
-myFunction.(a, b, optional3= d, optional2= c)~~; % `myFunction.(a, b, c, d)~~`, but evaluates `d` before `c`
+myFunction.(a);                                % `myFunction.(a, default1, default2, default3)`
+myFunction.(a, b);                             % `myFunction.(a, b, default2, default3)`
+myFunction.(a, b, optional2= c);               % `myFunction.(a, b, c, default3)`
+myFunction.(a, b, optional3= d);               % `myFunction.(a, b, default2, d)`, but evaluates `d` before `default2`
+myFunction.(a, b, optional1= c);               % `myFunction.(a, c, default2, default3)`, but evaluates `b` before `c`, then discards `b`
+myFunction.(a, b, optional3= d, optional2= c); % `myFunction.(a, b, c, d)`, but evaluates `d` before `c`
 ```
