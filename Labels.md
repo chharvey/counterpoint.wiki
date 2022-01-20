@@ -11,6 +11,15 @@ What code the issue affects.
 
 
 
+# `.topic`
+The topic(s) that the issue covers.
+- <code style="background-color: #1d76db; color: #ffffff;">.topic.meta</code>          [blue] : An issue about this project, its repository, the team, branding, publicity, or general direction of development.
+- <code style="background-color: #1d76db; color: #ffffff;">.topic.generics</code>      [blue] : Generic typing (type variables).
+- <code style="background-color: #1d76db; color: #ffffff;">.topic.destructuring</code> [blue] : Assigning multiple variables/properties/parameters/arguments at once.
+- <code style="background-color: #1d76db; color: #ffffff;">.topic.spread</code>        [blue] : Expanding a collection into another.
+
+
+
 # `.type`
 The type of the issue.
 - <code style="background-color: #0052cc; color: #ffffff;">.type.breaking</code>      [indigo] : A new feature or change in API that, if implemented, would break correctly functioning code. Major releases only.
@@ -35,7 +44,7 @@ Priority of an issue.
 Do not work any further on the issue.
 - <code style="background-color: #cfd3d7; color: #000000;">.done.duplicate</code> [gray]  : The issue is a duplicate; another near-identical issue has already been submitted.
 - <code style="background-color: #000000; color: #ffffff;">.done.outdated</code>  [black] : The issue is outdated and should no longer be referenced.
-- <code style="background-color: #ffffff; color: #000000;">.done.wontfix</code>   [whie]  : No further work will be done on the issue, for any number of reasons:
+- <code style="background-color: #ffffff; color: #000000;">.done.wontfix</code>   [white] : No further work will be done on the issue, for any number of reasons:
 	- the behavior is working as intended (not a bug)
 	- the issue is out of scope or off-topic
 	- there are significant constraints that block the issue from moving forward
@@ -50,6 +59,5 @@ Special states.
 
 
 # Other Labels
-- <code style="background-color: #006b75; color: #ffffff;">.question</code>         [teal]  : A question for clarification or needing help. **Note:** Please consult Q&A sites such as [StackOverflow.com](https://stackoverflow.com) before asking here. Please *do not* open “my code isn’t working” issues here.
-- <code style="background-color: #1d76db; color: #ffffff;">.good-first-issue</code> [blue]  : A great example of a newcomer’s first submitted issue or PR.
-- <code style="background-color: #935100; color: #ffffff;">.meta</code>             [brown] : An issue about this project, its repository, the team, branding, publicity, or general direction of development.
+- <code style="background-color: #945200; color: #ffffff;">.question</code>         [brown] : A question for clarification or needing help. **Note:** Please consult Q&A sites such as [StackOverflow.com](https://stackoverflow.com) before asking here. Please *do not* open “my code isn’t working” issues here.
+- <code style="background-color: #006b75; color: #ffffff;">.good-first-issue</code> [teal]  : A great example of a newcomer’s first submitted issue or PR.
