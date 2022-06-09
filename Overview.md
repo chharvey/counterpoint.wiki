@@ -71,15 +71,15 @@ let n: null = null;
 ### Boolean
 ```cp
 let unfixed b: bool = true;
-b = false;
+set b = false;
 ```
 
 
 ### Integer
 ```cp
 let unfixed i: int = 42;
-i = -42;
-i = 42_000;
+set i = -42;
+set i = 42_000;
 
 let bin:  int = \b10_1010;
 let quad: int = \q222;
@@ -92,12 +92,12 @@ let htd:  int = \z16; % hexatridecimal (base 36)
 ### Float
 ```cp
 let unfixed f: float = 4.2;
-f = 42.;
-f = 0.42;
-f = 42_000.0;
-f = 4.00_000_2;
-f = 6.28318e2;  % 628.318
-f = 6.28318e-2; % 0.0314159
+set f = 42.;
+set f = 0.42;
+set f = 42_000.0;
+set f = 4.00_000_2;
+set f = 6.28318e2;  % 628.318
+set f = 6.28318e-2; % 0.0314159
 ```
 
 
@@ -160,6 +160,8 @@ let unfixed interpolation: str =
 	'''{{ h }}, {{ w }}!'''; % 'Hello, world!'
 set interpolation =
 	'''7 * 3 * 2 is {{ 7 * 3 * 2 }}'''; % '7 * 3 * 2 is 42'
+set interpolation =
+	'''empty {{}} interpolation'''; % 'empty  interpolation'
 
 let unfixed interp_comment: str = '''
 	This is {{ %% multiline comment ignored %% }} string content!
@@ -302,6 +304,10 @@ let conditional: obj = if a then b else c; % short-circuits
 let x: int = 42;
 
 set x  += expr; % x = x +  (expr)
+set x  -= expr; % x = x -  (expr)
+set x  *= expr; % x = x *  (expr)
+set x  /= expr; % x = x /  (expr)
+set x  ^= expr; % x = x ^  (expr)
 set x &&= expr; % x = x && (expr) % short-circuits
 set x ||= expr; % x = x || (expr) % short-circuits
 ```
@@ -322,8 +328,8 @@ tuple.0  == tuple.[0];
 tuple.1  == tuple.[3 - 2];
 tuple.-3 == tuple.[0];
 tuple.-2 == tuple.[1];
-tuple.3;  % invalid
-tuple.-4; % invalid
+tuple.3;  % TypeError
+tuple.-4; % TypeError
 
 [3, 4.0, 'five'] ==  [3, 4.0, 'five']; % equal
 [3, 4.0, 'five'] !== [3, 4.0, 'five']; % but not referentially identical
@@ -361,6 +367,9 @@ let record: [echo: bool] = [
 ];
 record == [echo= false];
 record.count == 1; % size
+
+let override_count: [count: int] = [count= 2];
+override_count.count == 2; % not size
 ```
 
 
@@ -374,26 +383,26 @@ list.count == 3; % size
 ```
 
 
-### Hashes
+### Dicts
 ```cp
-let hash: [:int | float | str] = Hash.<int | float | str>([
+let dict: [:int | float | str] = Dict.<int | float | str>([
 	alpha=   3,
 	bravo=   4.0,
 	charlie= 'five',
 ]);
-let a: int | float | str = hash.alpha;   % 3
-let b: int | float | str = hash.bravo;   % 4.0
-let c: int | float | str = hash.charlie; % 'five'
-hash.count == 3; % size
+let a: int | float | str = dict.alpha;   % 3
+let b: int | float | str = dict.bravo;   % 4.0
+let c: int | float | str = dict.charlie; % 'five'
+dict.count == 3; % size
 ```
 
 
 ### Sets
 ```cp
-let `set`: (int | [float] | str){} = Set.<int | [float] | str>([3, [4.0], 'five']);
-`set`.has.(3);     % true
-`set`.has.([4.0]); % false (not identical)
-`set`.count == 3;  % size
+let `set`: (int | float | str){} = Set.<int | float | str>([3, 4.0, 'five']);
+`set`.has.(3);    % true
+`set`.has.(4.0);  % true
+`set`.count == 3; % size
 ```
 
 
@@ -574,7 +583,7 @@ for index in 1..10 do {
 	incrementing `index` by 1 each iteration.';
 };
 
-for item in iterable do {
+for item of iterable do {
 	'run for each item in the iterable…
 	could be a tuple, list, set, or generator.';
 };
@@ -582,7 +591,7 @@ for item in iterable do {
 
 
 
-## Functions & Promises (FUTURE)
+## Functions (FUTURE)
 ```cp
 func myFunction(x: int, y: float, z: str): bool {
 	return true;
@@ -592,26 +601,6 @@ let result: bool = myFunction.(42, 4.2, '0.42');
 result == true;
 
 let call_named: bool = myFunction.(42, z= '0.42', y= 4.2);
-
-func async myAsyncFunction(x: int, y: float, z: str): bool {
-	let xx: int   | Promise.<int>   = x;
-	let yy: float | Promise.<float> = y;
-	let zz: str   | Promise.<str>   = z;
-	let await_x: int   = x~~;
-	let await_y: float = y~~;
-	let await_z: str   = z~~;
-	return true;
-}
-
-let promise: bool/ = myAsyncFunction.(42, 4.2, '0.42');
-promise != true;
-let awaited: bool = promise~~;
-awaited == true;
-
-let call_and_await: bool = myAsyncFunction.(42, 4.2, '0.42')~~;
-call_and_await == true;
-
-many.function~~.calls.().and.()~~.awaits.may~~.be.().chained.()~~;
 ```
 ```cp
 func implicitReturn(x: int, y: float, z: str): bool => true;
@@ -684,4 +673,63 @@ myFunction.(a, b, optional2= c);               % `myFunction.(a, b, c, default3)
 myFunction.(a, b, optional3= d);               % `myFunction.(a, b, default2, d)`, but evaluates `d` before `default2`
 myFunction.(a, b, optional1= c);               % `myFunction.(a, c, default2, default3)`, but evaluates `b` before `c`, then discards `b`
 myFunction.(a, b, optional3= d, optional2= c); % `myFunction.(a, b, c, d)`, but evaluates `d` before `c`
+```
+
+
+### Async Functions & Promises
+```cp
+func async myAsyncFunction(x: int, y: float, z: str): bool {
+	let xx: int   | Promise.<int>   = x;
+	let yy: float | Promise.<float> = y;
+	let zz: str   | Promise.<str>   = z;
+	let await_x: int   = x~~;
+	let await_y: float = y~~;
+	let await_z: str   = z~~;
+	return true;
+}
+
+let promise: bool/ = myAsyncFunction.(42, 4.2, '0.42'); %: Promise.<bool>
+promise != true;
+let awaited: bool = promise~~;
+awaited == true;
+
+let call_and_await: bool = myAsyncFunction.(42, 4.2, '0.42')~~;
+call_and_await == true;
+
+many.function~~.calls.().and.()~~.awaits.may~~.be.().chained.()~~;
+```
+
+
+### Generator Functions
+```cp
+func gen myGenFunction(x: int, y: float, z: str): str {
+	let xx: int = x + 2;
+	yield '''{{ xx }}''';
+
+	let yy: float = y * 2;
+	yield '''{{ yy }}''';
+
+	yield '''{{ z }}{{ z }}''';
+}
+
+let generator: str* = myGenFunction.(42, 4.2, 'hello'); %: Generator.<str>
+generator.done == false;
+
+let xxx: str? = generator++;
+generator.done == false;
+xxx == '44';
+
+let yyy: str? = generator++;
+generator.done == false;
+yyy == '8.4';
+
+let zzz: str? = generator++;
+generator.done == false;
+zzz == 'hellohello';
+
+let last: str? = generator++;
+generator.done == true;
+last == null;
+
+many.function++.calls.().and.()++.nexts.may++.be.().chained.()++;
 ```
