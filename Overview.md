@@ -44,15 +44,14 @@ type `Typė Nāmė` = TypeExpr;
 
 
 ### Never
-No values are assignable to the `never` type.
 ```cp
-functionFails.(); % never completes evaluation
+functionThrows.(); % never completes execution; throws an error
 ```
 
 
 ### Void
 ```cp
-functionReturnsNothing.(); % completes evaluation, but not an actual value
+functionReturnsNothing.(); % completes execution, but doesn’t return a value
 ```
 
 
@@ -197,14 +196,16 @@ let literally_anything: unknown = anything;
 
 ### Type Operators
 ```cp
-type Nullish      = T?; % T | null
-type Exceptionish = T!; % T | Exception % (FUTURE)
-type GeneratorOf  = T*; % Generator.<T> % (FUTURE)
-type PromiseOf    = T/; % Promise.<T>   % (FUTURE)
+type Nullable      = T?; % T | null
+type Exceptionable = T!; % T | Exception % (FUTURE)
+type GeneratorOf   = T*; % Generator.<T> % (FUTURE)
+type PromiseOf     = T^; % Promise.<T>   % (FUTURE)
 
 type Intersection       = A & B;
 type Union              = A | B;
-type DiscriminatedUnion = A ^ B; % (FUTURE)
+type DiscriminatedUnion = A / B; % (FUTURE)
+
+type MutableOf = mutable T; % allows mutations, state changes
 ```
 
 
@@ -477,14 +478,14 @@ set record.alpha = 6;
 
 ### Constant Collections (FUTURE)
 ```cp
-[3,  4.0, 'five'] !== [3,  4.0, 'five']; % regular collections allocate new memory
-@[3, 4.0, 'five'] === @[3, 4.0, 'five']; % constant collections reuse memory (like strings)
-[3,  4.0, 'five'] ==  @[3, 4.0, 'five']; % have the same items
+[3,  4.0, 'five'] !== [3,  4.0, 'five']; % regular collections are reference objects
+\[3, 4.0, 'five'] === \[3, 4.0, 'five']; % constant collections are value objects
+[3,  4.0, 'five'] ==  \[3, 4.0, 'five']; % have the same items
 
-let contains_computable_expressions: [alpha: float] = @[alpha= @[3].0 + 2];
+let contains_computable_expressions: [alpha: int] = \[alpha= \[3].0 + 2];
 
-@[my_var, [3]]; %> SyntaxError % cannot contain variables or regular collections
-let tuple: mutable [int, float, str] = @[3, 4.0, 'five']; %> TypeError % cannot be mutable
+\[my_var, [3]]; %> SyntaxError % cannot contain variables, regular collections, or lambdas
+let tuple: mutable [int, float, str] = \[3, 4.0, 'five']; %> TypeError % cannot be mutable
 ```
 
 
@@ -583,9 +584,14 @@ for index in 1..10 do {
 	incrementing `index` by 1 each iteration.';
 };
 
-for item of iterable do {
+for item: T of iterable do {
 	'run for each item in the iterable…
 	could be a tuple, list, set, or generator.';
+};
+
+for await item: T of async_iterable do {
+	'run for each item in the async iterable…
+	but awaiting each iteration.';
 };
 ```
 
@@ -593,23 +599,17 @@ for item of iterable do {
 
 ## Functions (FUTURE)
 ```cp
-func myFunction(x: int, y: float, z: str): bool {
+func my_function(x: int, y: float, z: str): bool {
 	return true;
 }
+func func_implicit_return(x: int, y: float, z: str): bool
+	=> true;
 
-let result: bool = myFunction.(42, 4.2, '0.42');
-result == true;
+let result:     bool = my_function.(42, 4.2, '0.42');
+let call_named: bool = my_function.(42, z= '0.42', y= 4.2);
 
-let call_named: bool = myFunction.(42, z= '0.42', y= 4.2);
-```
-```cp
-func implicitReturn(x: int, y: float, z: str): bool => true;
-```
-```cp
 let my_lambda: (int, float, str) => bool = (x, y, z) { return true; };
-let implicit_return: (int, float, str) => bool = (x, y, z) => true;
-my_lambda.(42, 4.2, '0.42');          % valid
-my_lambda.(x= 42, y= 4.2, z= '0.42'); % invalid
+let lambda_implicit_return: (int, float, str) => bool = (x, y, z) => true;
 ```
 
 
@@ -628,14 +628,20 @@ func named_aliases(x as a: int, y as b: float, z as c: str): bool {
 	a; b; c; % valid
 	return true;
 };
-named_aliases.(x= 42, y= 4.2, z= '0.42');
+named_aliases.(x= 42, y= 4.2, z= '0.42'); % valid
+named_aliases.(a= 42, b= 4.2, c= '0.42'); % invalid!
 
 let lambda_named_aliases: (x: int, y: float, z: str) => bool = (x as a, y as b, z as c) {
 	x; y; z; %> ReferenceErrors
 	a; b; c; % valid
 	return true;
 };
-lambda_named_aliases.(x= 42, y= 4.2, z= '0.42');
+lambda_named_aliases.(x= 42, y= 4.2, z= '0.42'); % valid
+lambda_named_aliases.(a= 42, b= 4.2, c= '0.42'); % invalid!
+
+let lambda_unnamed: (int, float, str) => bool = (x, y, z) { return true; };
+lambda_unnamed.(42, 4.2, '0.42');          % valid
+lambda_unnamed.(x= 42, y= 4.2, z= '0.42'); % invalid!
 ```
 
 
@@ -678,22 +684,22 @@ myFunction.(a, b, optional3= d, optional2= c); % `myFunction.(a, b, c, d)`, but 
 
 ### Async Functions & Promises
 ```cp
-func async myAsyncFunction(x: int, y: float, z: str): bool {
-	let xx: int   | Promise.<int>   = x;
-	let yy: float | Promise.<float> = y;
-	let zz: str   | Promise.<str>   = z;
+func async my_async_function(x: int, y: float, z: str): bool {
+	let xx: int   | int^   = x;
+	let yy: float | float^ = y;
+	let zz: str   | str^   = z;
 	let await_x: int   = x~~;
 	let await_y: float = y~~;
 	let await_z: str   = z~~;
 	return true;
 }
 
-let promise: bool/ = myAsyncFunction.(42, 4.2, '0.42'); %: Promise.<bool>
+let promise: bool^ = my_async_function.(42, 4.2, '0.42'); %: Promise.<bool>
 promise != true;
 let awaited: bool = promise~~;
 awaited == true;
 
-let call_and_await: bool = myAsyncFunction.(42, 4.2, '0.42')~~;
+let call_and_await: bool = my_async_function.(42, 4.2, '0.42')~~;
 call_and_await == true;
 
 many.function~~.calls.().and.()~~.awaits.may~~.be.().chained.()~~;
@@ -702,7 +708,7 @@ many.function~~.calls.().and.()~~.awaits.may~~.be.().chained.()~~;
 
 ### Generator Functions
 ```cp
-func gen myGenFunction(x: int, y: float, z: str): str {
+func gen my_gen_function(x: int, y: float, z: str): str {
 	let xx: int = x + 2;
 	yield '''{{ xx }}''';
 
@@ -712,7 +718,7 @@ func gen myGenFunction(x: int, y: float, z: str): str {
 	yield '''{{ z }}{{ z }}''';
 }
 
-let generator: str* = myGenFunction.(42, 4.2, 'hello'); %: Generator.<str>
+let generator: str* = my_gen_function.(42, 4.2, 'hello'); %: Generator.<str>
 generator.done == false;
 
 let xxx: str? = generator++;
@@ -732,4 +738,37 @@ generator.done == true;
 last == null;
 
 many.function++.calls.().and.()++.nexts.may++.be.().chained.()++;
+```
+
+### Async Generator Functions
+```cp
+func async gen my_async_gen_function(x: int, y: float, z: str): str {
+	let xx: int = x~~ + 2;
+	yield '''{{ xx }}''';
+
+	let yy: float = y~~ * 2;
+	yield '''{{ yy }}''';
+
+	yield '''{{ z~~ }}{{ z~~ }}''';
+}
+
+let generator: AsyncGenerator.<str> = my_async_gen_function.(42, 4.2, 'hello')~~;
+generator.done == false;
+
+let xxx: str?^ = generator++;
+generator.done == false;
+xxx~~ == '44';
+
+let yyy: str?^ = generator++;
+generator.done == false;
+yyy~~ == '8.4';
+
+let zzz: str?^ = generator++;
+generator.done == false;
+zzz~~ == 'hellohello';
+
+let last: str?^ = generator++;
+generator.done == false;
+last~~ == null;
+generator.done == true;
 ```
