@@ -28,14 +28,14 @@ let variable_name: TypeExpr = expr;
 let unfixed reassignable: TypeExpr = expr;
 set reassignable = other_expr;
 
-let `váriåblė nāmė`: TypeExpr = expr;
+let 'váriåblė nāmė': TypeExpr = expr;
 ```
 
 
 ### Type Aliases
 ```cp
 type TypeName = TypeExpr;
-type `Typė Nāmė` = TypeExpr;
+type 'Typė Nāmė' = TypeExpr;
 ```
 
 
@@ -55,9 +55,10 @@ functionReturnsNothing.(); % completes execution, but doesn’t return a value
 ```
 
 
-### Atoms (FUTURE)
+### Keys (FUTURE)
 ```cp
-let a: .SINGLETON = .SINGLETON;
+let a: .key = .key;
+let b: .'quoted-key' = .'quoted-key';
 ```
 
 
@@ -104,15 +105,15 @@ set f = 6.28318e-2; % 0.0314159
 
 #### String Literals
 ```cp
-let string: str = 'hello world';
+let string: str = "hello world";
 
-let with_line_feed: str = 'hello
-world'; % line feed is preserved
+let with_line_feed: str = "line feed is
+preserved";
 
-let with_line_continutation: str = 'hello\
-world'; % line feed is converted to a space
+let with_line_continutation: str = "line feed is\
+converted to a space";
 
-let with_escapes: str = '
+let with_escapes: str = "
 	- hello\sworld (space)
 	- hello\tworld (tab)
 	- hello\nworld (line feed)
@@ -121,54 +122,54 @@ let with_escapes: str = '
 	- \% percent signs \%
 	- \\ back-slashes \\
 	- I \u{2764} (❤) Unicode
-';
+";
 
-let with_instring_comments: str = '
+let with_instring_comments: str = "
 	This is a string! % line comment ignored
 	This is %% multiline
 		comment ignored %% a string!
 	Use \% to escape a percent sign.
-';
+";
 ```
 
 #### String Templates
 ```cp
-let template: str = '''hello world''';
+let template: str = """hello world""";
 
-let with_line_feed: str = '''hello
-world''';
+let with_line_feed: str = """line feed is
+preserved""";
 
-let no_line_continutation: str = '''hello\
-world'''; % preserves backslash and line feed
+let no_line_continutation: str = """backslash and line feed are\
+both preserved""";
 
-let no_escapes: str = '''
+let no_escapes: str = """
 	- \s \t \n \r do not escape
 	- \' \% \\    do not escape
 	- \u{2764}    does not escape
-''';
+""";
 
-let no_comments: str = '''
+let no_comments: str = """
 	% in-string line comments are *not* ignored!
 	%% in-string multiline comments
 		are *not* ignored! %%
-''';
+""";
 
-let h: str = 'Hello';
-let w: str = 'world';
+let h: str = "Hello";
+let w: str = "world";
 let unfixed interpolation: str =
-	'''{{ h }}, {{ w }}!'''; % 'Hello, world!'
+	"""{{ h }}, {{ w }}!"""; % "Hello, world!"
 set interpolation =
-	'''7 * 3 * 2 is {{ 7 * 3 * 2 }}'''; % '7 * 3 * 2 is 42'
+	"""7 * 3 * 2 is {{ 7 * 3 * 2 }}"""; % "7 * 3 * 2 is 42"
 set interpolation =
-	'''empty {{}} interpolation'''; % 'empty  interpolation'
+	"""empty {{}} interpolation"""; % "empty  interpolation"
 
-let unfixed interp_comment: str = '''
+let unfixed interp_comment: str = """
 	This is {{ %% multiline comment ignored %% }} string content!
-''';
-set interp_comment = '''
-	This is {{ 'string' % line comment ignored
-	}} content!
-''';
+""";
+set interp_comment = """
+	This is {{ % line comment ignored
+	}} string content!
+""";
 ```
 
 
@@ -179,7 +180,7 @@ set anything = .FORTY_TWO;
 set anything = true;
 set anything = 42;
 set anything = 4.2e+1;
-set anything = 'forty-two';
+set anything = "forty-two";
 ```
 
 
@@ -217,7 +218,7 @@ let is_empty: bool = ?a; % `true` iff `a` is falsy, a zero, or an empty string/c
 let affirm: int | float = +a; % the value of a numeric value, otherwise no-op
 let negate: int | float = -a; % negates a numeric value only
 
-let `await`: unknown = a~~; % (FUTURE)
+let 'await': unknown = a~~; % (FUTURE)
 let next:    unknown = a++; % (FUTURE)
 ```
 
@@ -273,8 +274,8 @@ let inequality:  bool = a != b;
 0.0 ==  -0.0;
 42  !== 42.0;
 42  ==  42.0;
-''  === '';   % new strings reuse memory
-''  ==  '';
+""  === "";   % strings are value objects
+""  ==  "";
 ```
 
 
@@ -290,7 +291,7 @@ let nor:  bool = a !| b;
 ### Binary Pipe (FUTURE)
 ```cp
 let pipe:   bool = a |> b; % `b.(a)`, but evaluates `a` before `b`
-let `then`: bool = a ~> b;
+let 'then': bool = a ~> b;
 ```
 
 
@@ -320,10 +321,10 @@ set x ||= expr; % x = x || (expr) % short-circuits
 
 ### Tuples
 ```cp
-let tuple: [int, float, str] = [3, 4.0, 'five'];
+let tuple: [int, float, str] = [3, 4.0, "five"];
 let a: int   = tuple.0; % 3
 let b: float = tuple.1; % 4.0
-let c: str   = tuple.2; % 'five'
+let c: str   = tuple.2; % "five"
 
 tuple.0  == tuple.[0];
 tuple.1  == tuple.[3 - 2];
@@ -332,8 +333,8 @@ tuple.-2 == tuple.[1];
 tuple.3;  % TypeError
 tuple.-4; % TypeError
 
-[3, 4.0, 'five'] ==  [3, 4.0, 'five']; % equal
-[3, 4.0, 'five'] !== [3, 4.0, 'five']; % but not referentially identical
+[3, 4.0, "five"] ==  [3, 4.0, "five"]; % equal
+[3, 4.0, "five"] !== [3, 4.0, "five"]; % but not referentially identical
 tuple ==  tuple;
 tuple === tuple; % a pointer is always referentially identical to itself
 ```
@@ -348,11 +349,11 @@ let record: [
 ] = [
 	alpha=   3,
 	bravo=   4.0,
-	charlie= 'five',
+	charlie= "five",
 ];
 let a: int   = record.alpha;   % 3
 let b: float = record.bravo;   % 4.0
-let c: str   = record.charlie; % 'five'
+let c: str   = record.charlie; % "five"
 record.charles; % invalid
 
 let delta: int = 16;
@@ -376,10 +377,10 @@ override_count.count == 2; % not size
 
 ### Lists
 ```cp
-let list: (int | float | str)[] = List.<int | float | str>([3, 4.0, 'five']);
+let list: (int | float | str)[] = List.<int | float | str>([3, 4.0, "five"]);
 let a: int | float | str = list.0; % 3
 let b: int | float | str = list.1; % 4.0
-let c: int | float | str = list.2; % 'five'
+let c: int | float | str = list.2; % "five"
 list.count == 3; % size
 ```
 
@@ -389,36 +390,37 @@ list.count == 3; % size
 let dict: [:int | float | str] = Dict.<int | float | str>([
 	alpha=   3,
 	bravo=   4.0,
-	charlie= 'five',
+	charlie= "five",
 ]);
 let a: int | float | str = dict.alpha;   % 3
 let b: int | float | str = dict.bravo;   % 4.0
-let c: int | float | str = dict.charlie; % 'five'
+let c: int | float | str = dict.charlie; % "five"
 dict.count == 3; % size
 ```
 
 
 ### Sets
 ```cp
-let `set`: (int | float | str){} = Set.<int | float | str>([3, 4.0, 'five']);
-`set`.has.(3);    % true
-`set`.has.(4.0);  % true
-`set`.count == 3; % size
+let 'set': (int | float | str){} = Set.<int | float | str>([3, 4.0, "five"]);
+'set'.[3];   %== true
+'set'.[4.0]; %== true
+'set'.[5];   %== false
+'set'.count; %== 3
 ```
 
 
 ### Maps
 ```cp
 let map: {int | str -> str | [str] | [i: {str -> str}]} = {
-	1     -> 'who',
-	'2nd' -> ['what'],
-	1 + 2 -> [i= {'don’t' -> 'know'}],
+	1     -> "who",
+	"2nd" -> ["what"],
+	1 + 2 -> [i= {"don’t" -> "know"}],
 };
-map.count == 4; % size
+map.count; %== 4
 
-map.get.(1)   == 'who';
-map.get.(2).0 == 'what';
-map.get.(3).i == {'don’t' -> 'know'};
+map.[1]        == "who";
+map.["2nd"]!.0 == "what";
+map.[3]!.i     == {"don’t" -> "know"};
 ```
 
 
@@ -435,9 +437,9 @@ let x: int = 42;
 
 ### Mutable Types
 ```cp
-let tuple: mutable [int, float, str] = [3, 4.0, 'five'];
+let tuple: mutable [int, float, str] = [3, 4.0, "five"];
 set tuple.0 = 6;
-tuple == [6, 4.0, 'five'];
+tuple == [6, 4.0, "five"];
 
 let record: mutable [
 	alpha:   int,
@@ -446,13 +448,13 @@ let record: mutable [
 ] = [
 	alpha=   3,
 	bravo=   4.0,
-	charlie= 'five',
+	charlie= "five",
 ];
 set record.alpha = 6;
 record == [
 	alpha=   6,
 	bravo=   4.0,
-	charlie= 'five',
+	charlie= "five",
 ];
 ```
 
@@ -460,9 +462,9 @@ record == [
 ### Optional Entries
 ```cp
 let tuple: mutable [int, float, ?:str] = [3, 4.0];
-tuple.2;  %: str | void % might cause a runtime error
-tuple?.2; %: str | null % no runtime error
-set tuple.2 = 'five';
+let might_cause_a_runtime_error: str | void = tuple.2;
+let no_runtime_error:            str | null = tuple?.2;
+set tuple.2 = "five";
 
 let record: mutable [
 	alpha?:  int,
@@ -470,7 +472,7 @@ let record: mutable [
 	charlie: str,
 ] = [
 	bravo=   4.0,
-	charlie= 'five',
+	charlie= "five",
 ];
 set record.alpha = 6;
 ```
@@ -478,14 +480,14 @@ set record.alpha = 6;
 
 ### Constant Collections (FUTURE)
 ```cp
-[3,  4.0, 'five'] !== [3,  4.0, 'five']; % regular collections are reference objects
-\[3, 4.0, 'five'] === \[3, 4.0, 'five']; % constant collections are value objects
-[3,  4.0, 'five'] ==  \[3, 4.0, 'five']; % have the same items
+[3,  4.0, "five"] !== [3,  4.0, "five"]; % regular collections are reference objects
+\[3, 4.0, "five"] === \[3, 4.0, "five"]; % constant collections are value objects
+[3,  4.0, "five"] ==  \[3, 4.0, "five"]; % have the same items
 
 let contains_computable_expressions: [alpha: int] = \[alpha= \[3].0 + 2];
 
 \[my_var, [3]]; %> SyntaxError % cannot contain variables, regular collections, or lambdas
-let tuple: mutable [int, float, str] = \[3, 4.0, 'five']; %> TypeError % cannot be mutable
+let tuple: mutable [int, float, str] = \[3, 4.0, "five"]; %> TypeError % cannot be mutable
 ```
 
 
@@ -568,30 +570,30 @@ do {
 ### For Loops
 ```cp
 for index from start to end by incr do {
-	'run while `index` is >= `start` and < `end`,
+	"run while `index` is >= `start` and < `end`,
 	increasing `index` by `incr` each iteration,
-	and re-evaluating `end` each time.';
+	and re-evaluating `end` each time.";
 };
 
 for index from start to end do {
-	'run while `index` is >= `start` and < `end`,
+	"run while `index` is >= `start` and < `end`,
 	incrementing `index` by 1 each iteration,
-	and re-evaluating `end` each time.';
+	and re-evaluating `end` each time.";
 };
 
 for index in 1..10 do {
-	'run while `index` is >= 1 and < 10,
-	incrementing `index` by 1 each iteration.';
+	"run while `index` is >= 1 and < 10,
+	incrementing `index` by 1 each iteration.";
 };
 
 for item: T of iterable do {
-	'run for each item in the iterable…
-	could be a tuple, list, set, or generator.';
+	"run for each item in the iterable…
+	could be a tuple, list, set, or generator.";
 };
 
 for await item: T of async_iterable do {
-	'run for each item in the async iterable…
-	but awaiting each iteration.';
+	"run for each item in the async iterable…
+	but awaiting each iteration.";
 };
 ```
 
@@ -605,8 +607,8 @@ func my_function(x: int, y: float, z: str): bool {
 func func_implicit_return(x: int, y: float, z: str): bool
 	=> true;
 
-let result:     bool = my_function.(42, 4.2, '0.42');
-let call_named: bool = my_function.(42, z= '0.42', y= 4.2);
+let result:     bool = my_function.(42, 4.2, "0.42");
+let call_named: bool = my_function.(42, z= "0.42", y= 4.2);
 
 let my_lambda: (int, float, str) => bool = (x, y, z) { return true; };
 let lambda_implicit_return: (int, float, str) => bool = (x, y, z) => true;
@@ -616,32 +618,32 @@ let lambda_implicit_return: (int, float, str) => bool = (x, y, z) => true;
 ### Named Parameters & Arguments
 ```cp
 func named_params(x: int, y: float, z: str): bool { return true; }
-named_params.(x= 42, y= 4.2, z= '0.42'); % valid
-named_params.(42, 4.2, '0.42');          % also valid
+named_params.(x= 42, y= 4.2, z= "0.42"); % valid
+named_params.(42, 4.2, "0.42");          % also valid
 
 let lambda_named_params: (x: int, y: float, z: str) => bool = (x, y, z) { return true; };
-lambda_named_params.(x= 42, y= 4.2, z= '0.42'); % valid
-lambda_named_params.(42, 4.2, '0.42');          % also valid
+lambda_named_params.(x= 42, y= 4.2, z= "0.42"); % valid
+lambda_named_params.(42, 4.2, "0.42");          % also valid
 
 func named_aliases(x as a: int, y as b: float, z as c: str): bool {
 	x; y; z; %> ReferenceErrors
 	a; b; c; % valid
 	return true;
 };
-named_aliases.(x= 42, y= 4.2, z= '0.42'); % valid
-named_aliases.(a= 42, b= 4.2, c= '0.42'); % invalid!
+named_aliases.(x= 42, y= 4.2, z= "0.42"); % valid
+named_aliases.(a= 42, b= 4.2, c= "0.42"); % invalid!
 
 let lambda_named_aliases: (x: int, y: float, z: str) => bool = (x as a, y as b, z as c) {
 	x; y; z; %> ReferenceErrors
 	a; b; c; % valid
 	return true;
 };
-lambda_named_aliases.(x= 42, y= 4.2, z= '0.42'); % valid
-lambda_named_aliases.(a= 42, b= 4.2, c= '0.42'); % invalid!
+lambda_named_aliases.(x= 42, y= 4.2, z= "0.42"); % valid
+lambda_named_aliases.(a= 42, b= 4.2, c= "0.42"); % invalid!
 
 let lambda_unnamed: (int, float, str) => bool = (x, y, z) { return true; };
-lambda_unnamed.(42, 4.2, '0.42');          % valid
-lambda_unnamed.(x= 42, y= 4.2, z= '0.42'); % invalid!
+lambda_unnamed.(42, 4.2, "0.42");          % valid
+lambda_unnamed.(x= 42, y= 4.2, z= "0.42"); % invalid!
 ```
 
 
@@ -671,7 +673,7 @@ func myFunction(
 	optional3; %> ReferenceError
 	opt3;      % int
 }
-% typeof myFunction == '(required: int, optional1?: int, optional2?: int, optional3?: int) -> {void}'
+% typeof myFunction == "(required: int, optional1?: int, optional2?: int, optional3?: int) => void"
 
 myFunction.(a);                                % `myFunction.(a, default1, default2, default3)`
 myFunction.(a, b);                             % `myFunction.(a, b, default2, default3)`
@@ -694,12 +696,12 @@ func async my_async_function(x: int, y: float, z: str): bool {
 	return true;
 }
 
-let promise: bool^ = my_async_function.(42, 4.2, '0.42'); %: Promise.<bool>
+let promise: bool^ = my_async_function.(42, 4.2, "0.42"); %: Promise.<bool>
 promise != true;
 let awaited: bool = promise~~;
 awaited == true;
 
-let call_and_await: bool = my_async_function.(42, 4.2, '0.42')~~;
+let call_and_await: bool = my_async_function.(42, 4.2, "0.42")~~;
 call_and_await == true;
 
 many.function~~.calls.().and.()~~.awaits.may~~.be.().chained.()~~;
@@ -710,28 +712,28 @@ many.function~~.calls.().and.()~~.awaits.may~~.be.().chained.()~~;
 ```cp
 func gen my_gen_function(x: int, y: float, z: str): str {
 	let xx: int = x + 2;
-	yield '''{{ xx }}''';
+	yield """{{ xx }}""";
 
 	let yy: float = y * 2;
-	yield '''{{ yy }}''';
+	yield """{{ yy }}""";
 
-	yield '''{{ z }}{{ z }}''';
+	yield """{{ z }}{{ z }}""";
 }
 
-let generator: str* = my_gen_function.(42, 4.2, 'hello'); %: Generator.<str>
+let generator: str* = my_gen_function.(42, 4.2, "hello"); %: Generator.<str>
 generator.done == false;
 
 let xxx: str? = generator++;
 generator.done == false;
-xxx == '44';
+xxx == "44";
 
 let yyy: str? = generator++;
 generator.done == false;
-yyy == '8.4';
+yyy == "8.4";
 
 let zzz: str? = generator++;
 generator.done == false;
-zzz == 'hellohello';
+zzz == "hellohello";
 
 let last: str? = generator++;
 generator.done == true;
@@ -744,28 +746,28 @@ many.function++.calls.().and.()++.nexts.may++.be.().chained.()++;
 ```cp
 func async gen my_async_gen_function(x: int, y: float, z: str): str {
 	let xx: int = x~~ + 2;
-	yield '''{{ xx }}''';
+	yield """{{ xx }}""";
 
 	let yy: float = y~~ * 2;
-	yield '''{{ yy }}''';
+	yield """{{ yy }}""";
 
-	yield '''{{ z~~ }}{{ z~~ }}''';
+	yield """{{ z~~ }}{{ z~~ }}""";
 }
 
-let generator: AsyncGenerator.<str> = my_async_gen_function.(42, 4.2, 'hello')~~;
+let generator: AsyncGenerator.<str> = my_async_gen_function.(42, 4.2, "hello")~~;
 generator.done == false;
 
 let xxx: str?^ = generator++;
 generator.done == false;
-xxx~~ == '44';
+xxx~~ == "44";
 
 let yyy: str?^ = generator++;
 generator.done == false;
-yyy~~ == '8.4';
+yyy~~ == "8.4";
 
 let zzz: str?^ = generator++;
 generator.done == false;
-zzz~~ == 'hellohello';
+zzz~~ == "hellohello";
 
 let last: str?^ = generator++;
 generator.done == false;
