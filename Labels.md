@@ -15,6 +15,7 @@ What code the issue affects.
 The topic(s) that the issue covers.
 - <code style="background-color: #1d76db; color: #ffffff;">.topic.meta</code>          [blue] : An issue about this project, its repository, the team, branding, publicity, or general direction of development.
 - <code style="background-color: #1d76db; color: #ffffff;">.topic.generics</code>      [blue] : Generic typing (type variables).
+- <code style="background-color: #1d76db; color: #ffffff;">.topic.nominal</code>       [blue] : Nominal typing: checking assignability by name.
 - <code style="background-color: #1d76db; color: #ffffff;">.topic.destructuring</code> [blue] : Assigning multiple variables/properties/parameters/arguments at once.
 - <code style="background-color: #1d76db; color: #ffffff;">.topic.spread</code>        [blue] : Expanding a collection into another.
 
