@@ -29,6 +29,10 @@ let unfixed reassignable: TypeExpr = expr;
 set reassignable = other_expr;
 
 let 'váriåblė nāmė': TypeExpr = expr;
+
+let optional_variable?: TypeExpr;
+optional_variable == null; %== true
+set optional_variable = expr;
 ```
 
 
@@ -46,12 +50,10 @@ type 'Typė Nāmė' = TypeExpr;
 ### Never
 ```cp
 functionThrows.(); % never completes execution; throws an error
-```
 
-
-### Void
-```cp
-functionReturnsNothing.(); % completes execution, but doesn’t return a value
+let n: never = sync {
+	throw Exception.("n is never assigned");
+};
 ```
 
 
@@ -70,19 +72,20 @@ let n: null = null;
 
 ### Boolean
 ```cp
-let unfixed b: bool = true;
+let var b: bool = true;
 set b = false;
 ```
 
 
 ### Integer
 ```cp
-let unfixed i: int = 42;
+let var i: int = 42;
 set i = -42;
 set i = 42_000;
 
 let bin:  int = \b10_1010;
 let quad: int = \q222;
+let sex:  int = \x110;
 let oct:  int = \o52;
 let hex:  int = \x2a;
 let htd:  int = \z16; % hexatridecimal (base 36)
@@ -91,7 +94,7 @@ let htd:  int = \z16; % hexatridecimal (base 36)
 
 ### Float
 ```cp
-let unfixed f: float = 4.2;
+let var f: float = 4.2;
 set f = 42.;
 set f = 0.42;
 set f = 42_000.0;
@@ -156,14 +159,14 @@ let no_comments: str = """
 
 let h: str = "Hello";
 let w: str = "world";
-let unfixed interpolation: str =
+let var interpolation: str =
 	"""{{ h }}, {{ w }}!"""; % "Hello, world!"
 set interpolation =
 	"""7 * 3 * 2 is {{ 7 * 3 * 2 }}"""; % "7 * 3 * 2 is 42"
 set interpolation =
 	"""empty {{}} interpolation"""; % "empty  interpolation"
 
-let unfixed interp_comment: str = """
+let var interp_comment: str = """
 	This is {{ %% multiline comment ignored %% }} string content!
 """;
 set interp_comment = """
@@ -175,7 +178,7 @@ set interp_comment = """
 
 ### Object
 ```cp
-let unfixed anything: obj = null;
+let var anything: Object = null;
 set anything = .FORTY_TWO;
 set anything = true;
 set anything = 42;
@@ -186,7 +189,7 @@ set anything = "forty-two";
 
 ### Unknown
 ```cp
-let anything: obj = any_object;
+let anything: Object = any_object;
 let literally_anything: unknown = anything;
 ```
 
@@ -204,9 +207,8 @@ type PromiseOf     = T^; % Promise.<T>   % (FUTURE)
 
 type Intersection       = A & B;
 type Union              = A | B;
-type DiscriminatedUnion = A / B; % (FUTURE)
 
-type MutableOf = mutable T; % allows mutations, state changes
+type MutableOf = mut T; % allows mutations, state changes
 ```
 
 
@@ -316,7 +318,7 @@ set x ||= expr; % x = x || (expr) % short-circuits
 
 
 
-## Data Structures (FUTURE)
+## Data Structures
 
 
 ### Tuples
@@ -326,17 +328,15 @@ let a: int   = tuple.0; % 3
 let b: float = tuple.1; % 4.0
 let c: str   = tuple.2; % "five"
 
-tuple.0  == tuple.[0];
-tuple.1  == tuple.[3 - 2];
-tuple.-3 == tuple.[0];
-tuple.-2 == tuple.[1];
+tuple.-3 == tuple.0;
+tuple.-2 == tuple.1;
 tuple.3;  % TypeError
 tuple.-4; % TypeError
 
-[3, 4.0, "five"] ==  [3, 4.0, "five"]; % equal
-[3, 4.0, "five"] !== [3, 4.0, "five"]; % but not referentially identical
+[3, 4.0, "five"] ==  [3, 4.0, "five"]; % equal by component
+[3, 4.0, "five"] === [3, 4.0, "five"]; % also identical by value
 tuple ==  tuple;
-tuple === tuple; % a pointer is always referentially identical to itself
+tuple === tuple;
 ```
 
 
@@ -354,7 +354,12 @@ let record: [
 let a: int   = record.alpha;   % 3
 let b: float = record.bravo;   % 4.0
 let c: str   = record.charlie; % "five"
-record.charles; % invalid
+record.charles; % TypeError
+
+[a= 3, b= 4.0, c= "five"] ==  [b= 4.0, a= 3, c= "five"]; % equal by component
+[a= 3, b= 4.0, c= "five"] === [a= 3, c= "five", b= 4.0]; % also identical by value
+record ==  record;
+record === record;
 
 let delta: int = 16;
 let record1: [delta: int] = [delta= 32];
@@ -363,12 +368,10 @@ delta   == 16;
 record1 == [delta= 32];
 record2 == [delta= 16];
 
-let record: [echo: bool] = [
-	echo= true,
-	echo= false, % override
+let record: [dupe_key: bool] = [
+	dupe_key= true,
+	dupe_key= false, % Error
 ];
-record == [echo= false];
-record.count == 1; % size
 
 let override_count: [count: int] = [count= 2];
 override_count.count == 2; % not size
@@ -378,10 +381,16 @@ override_count.count == 2; % not size
 ### Lists
 ```cp
 let list: (int | float | str)[] = List.<int | float | str>([3, 4.0, "five"]);
-let a: int | float | str = list.0; % 3
-let b: int | float | str = list.1; % 4.0
-let c: int | float | str = list.2; % "five"
+let a: int | float | str = list.[0]; % 3
+let b: int | float | str = list.[1]; % 4.0
+let c: int | float | str = list.[2]; % "five"
 list.count == 3; % size
+
+List.<int | float | str>([3, 4.0, "five"]) ==  List.<int | float | str>([3, 4.0, "five"]); % equal by component
+List.<int | float | str>([3, 4.0, "five"]) !== List.<int | float | str>([3, 4.0, "five"]); % but not referentially identical
+list ==  list;
+list === list; % a pointer is always referentially identical to itself
+list ==  [3, 4.0, "five"]; % lists can be component-wise equal to tuples
 ```
 
 
@@ -392,10 +401,16 @@ let dict: [:int | float | str] = Dict.<int | float | str>([
 	bravo=   4.0,
 	charlie= "five",
 ]);
-let a: int | float | str = dict.alpha;   % 3
-let b: int | float | str = dict.bravo;   % 4.0
-let c: int | float | str = dict.charlie; % "five"
+let a: int | float | str = dict.[.alpha];   % 3
+let b: int | float | str = dict.[.bravo];   % 4.0
+let c: int | float | str = dict.[.charlie]; % "five"
 dict.count == 3; % size
+
+Dict.<int | float | str>([a= 3, b= 4.0, c= "five"]) ==  Dict.<int | float | str>([a= 3, b= 4.0, c= "five"]); % equal by component
+Dict.<int | float | str>([a= 3, b= 4.0, c= "five"]) !== Dict.<int | float | str>([a= 3, b= 4.0, c= "five"]); % but not referentially identical
+dict ==  dict;
+dict === dict; % a pointer is always referentially identical to itself
+dict ==  [charlie= "five", bravo= 4.0, alpha= 3]; % dicts can be component-wise equal to records
 ```
 
 
@@ -406,21 +421,32 @@ let 'set': (int | float | str){} = Set.<int | float | str>([3, 4.0, "five"]);
 'set'.[4.0]; %== true
 'set'.[5];   %== false
 'set'.count; %== 3
+
+let literal: (int | float | str){} = {"five", 4.0, 3};
+'set' ==  literal; % equal by component
+'set' !== literal; % but not referentially identical
 ```
 
 
 ### Maps
 ```cp
-let map: {int | str -> str | [str] | [i: {str -> str}]} = {
-	1     -> "who",
-	"2nd" -> ["what"],
-	1 + 2 -> [i= {"don’t" -> "know"}],
-};
-map.count; %== 4
-
+let map: {int | str  ->  str | [str] | [i: {str -> str}]} = Map.<int | str, str | [str] | [i: {str -> str}]>([
+	[1,     "who"],
+	["2nd", ["what"]],
+	[1 + 2, [i= {"don’t" -> "know"}]],
+]);
 map.[1]        == "who";
 map.["2nd"]!.0 == "what";
 map.[3]!.i     == {"don’t" -> "know"};
+map.count; %== 3
+
+let literal: {int | str  ->  str | [str] | [i: {str -> str}]} = {
+	1     -> "who",
+	1 + 2 -> [i= Map.<str>([["don’t", "know"]])],
+	"2nd" -> ["what"],
+};
+map ==  literal; % equal by component
+map !== literal; % but not referentially identical
 ```
 
 
@@ -437,22 +463,18 @@ let x: int = 42;
 
 ### Mutable Types
 ```cp
-let tuple: mutable [int, float, str] = [3, 4.0, "five"];
-set tuple.0 = 6;
-tuple == [6, 4.0, "five"];
+let list: mut List.<int | float | str> = List.<int | float | str>([3, 4.0, "five"]);
+set list.[0] = "three";
+list == ["three", 4.0, "five"];
 
-let record: mutable [
-	alpha:   int,
-	bravo:   float,
-	charlie: str,
-] = [
+let dict: mut Dict.<int | float | str> = Dict.<int | float | str>([
 	alpha=   3,
 	bravo=   4.0,
 	charlie= "five",
-];
-set record.alpha = 6;
-record == [
-	alpha=   6,
+]);
+set dict.[.alpha] = "three";
+dict == [
+	alpha=   "three",
 	bravo=   4.0,
 	charlie= "five",
 ];
@@ -461,12 +483,10 @@ record == [
 
 ### Optional Entries
 ```cp
-let tuple: mutable [int, float, ?:str] = [3, 4.0];
-let might_cause_a_runtime_error: str | void = tuple.2;
-let no_runtime_error:            str | null = tuple?.2;
-set tuple.2 = "five";
+let tuple: [int, float, ?:str] = [3, 4.0];
+let nullish_string: str | null = tuple.2;
 
-let record: mutable [
+let record [
 	alpha?:  int,
 	bravo:   float,
 	charlie: str,
@@ -474,20 +494,7 @@ let record: mutable [
 	bravo=   4.0,
 	charlie= "five",
 ];
-set record.alpha = 6;
-```
-
-
-### Constant Collections (FUTURE)
-```cp
-[3,  4.0, "five"] !== [3,  4.0, "five"]; % regular collections are reference objects
-\[3, 4.0, "five"] === \[3, 4.0, "five"]; % constant collections are value objects
-[3,  4.0, "five"] ==  \[3, 4.0, "five"]; % have the same items
-
-let contains_computable_expressions: [alpha: int] = \[alpha= \[3].0 + 2];
-
-\[my_var, [3]]; %> SyntaxError % cannot contain variables, regular collections, or lambdas
-let tuple: mutable [int, float, str] = \[3, 4.0, "five"]; %> TypeError % cannot be mutable
+let nullish_int: int | null = record.alpha;
 ```
 
 
@@ -590,34 +597,133 @@ for item: T of iterable do {
 	"run for each item in the iterable…
 	could be a tuple, list, set, or generator.";
 };
+```
 
-for await item: T of async_iterable do {
-	"run for each item in the async iterable…
-	but awaiting each iteration.";
+
+### Block Expressions
+```cp
+let var counter: int = 0;
+
+let expr: str = sync {
+	let message: str = "value";
+	set counter += 1;
+	message;
 };
+counter == 1;
+expr == "value";
+
+let prom: str = async {
+	set counter += 1;
+	"done";
+};
+prom != "done";
+counter == 1;
+prom~~ == "done";
+counter == 2;
+```
+
+
+### Async Blocks & Promises
+```cp
+function my_function(x: int, y: float, z: str): bool {
+	return true;
+}
+
+let promise: Promise.<bool> = async { my_function.(42, 4.2, "0.42"); };
+
+let promise_shorthand: bool^ = promise; %: Promise.<bool>
+
+promise != true;
+let awaited: bool = promise~~;
+awaited == true;
+
+let call_and_await: bool = (async { my_function.(42, 4.2, "0.42"); })~~;
+call_and_await == true;
+
+many.function~~.calls.().and.()~~.awaits.may~~.be.().chained.()~~;
+```
+
+
+### Generators
+```cp
+type StringGenerator = Generator.<str>; %: Promise.<unknown, str>
+
+let generator: Generator.<str> = async {
+	let xx: int = 42 + 2;
+	yield """{{ xx }}""";
+
+	let yy: float = 4.2 * 2;
+	yield """{{ yy }}""";
+
+	yield """{{ "hello" }}{{ "hello" }}""";
+
+	null;
+};
+
+let generator_shorthand: str* = generator; %: Generator.<str>
+
+let xxx: [str?, PromiseStatus] = generator++;
+xxx == ["44", .PENDING];
+
+let yyy: [str?, PromiseStatus] = generator++;
+yyy == ["8.4", .PENDING];
+
+let zzz: [str?, PromiseStatus] = generator++;
+zzz == ["hellohello", .PENDING];
+
+let last: [str?, PromiseStatus] = generator++;
+last == [null, .FULFILLED];
+
+many.function++.calls.().and.()++.nexts.may++.be.().chained.()++;
 ```
 
 
 
 ## Functions (FUTURE)
 ```cp
-func my_function(x: int, y: float, z: str): bool {
+function my_function(x: int, y: float, z: str): bool {
 	return true;
 }
-func func_implicit_return(x: int, y: float, z: str): bool
+function func_implicit_return(x: int, y: float, z: str): bool
 	=> true;
 
 let result:     bool = my_function.(42, 4.2, "0.42");
 let call_named: bool = my_function.(42, z= "0.42", y= 4.2);
 
+function return_nothing(): void {
+	print.("void function returns nothing");
+}
+let not_a_value: void    = return_nothing.(); %> Error
+let not_a_value: unknown = return_nothing.(); %> Error
+
+function overloaded(x: int): void {
+	print.("overload 1");
+}
+function overloaded(y: int): void {
+	print.("overload 2");
+}
+function overloaded(z: str): void {
+	print.("overload 3");
+}
+overloaded.(0);    %> "overload 1"
+overloaded.(x= 1); %> "overload 1"
+overloaded.(y= 1); %> "overload 2"
+overloaded.("10"); %> "overload 3"
+
 let my_lambda: (int, float, str) => bool = (x, y, z) { return true; };
 let lambda_implicit_return: (int, float, str) => bool = (x, y, z) => true;
+
+function higher_order_function(fn: () => bool): void {
+	fn; % lambdas can be referenced uncalled
+	let b: bool = fn.();
+}
+let higher_order_lambda: (() => bool) => void = higher_order_function; %> Error: uncalled named function
 ```
 
 
 ### Named Parameters & Arguments
 ```cp
-func named_params(x: int, y: float, z: str): bool { return true; }
+function named_params(x: int, y: float, z: str): bool { return true; }
 named_params.(x= 42, y= 4.2, z= "0.42"); % valid
 named_params.(42, 4.2, "0.42");          % also valid
 
@@ -625,7 +731,7 @@ let lambda_named_params: (x: int, y: float, z: str) => bool = (x, y, z) { return
 lambda_named_params.(x= 42, y= 4.2, z= "0.42"); % valid
 lambda_named_params.(42, 4.2, "0.42");          % also valid
 
-func named_aliases(x as a: int, y as b: float, z as c: str): bool {
+function named_aliases(x= a: int, y= b: float, z= c: str): bool {
 	x; y; z; %> ReferenceErrors
 	a; b; c; % valid
 	return true;
@@ -633,7 +739,7 @@ func named_aliases(x as a: int, y as b: float, z as c: str): bool {
 named_aliases.(x= 42, y= 4.2, z= "0.42"); % valid
 named_aliases.(a= 42, b= 4.2, c= "0.42"); % invalid!
 
-let lambda_named_aliases: (x: int, y: float, z: str) => bool = (x as a, y as b, z as c) {
+let lambda_named_aliases: (x: int, y: float, z: str) => bool = (x= a, y= b, z= c) {
 	x; y; z; %> ReferenceErrors
 	a; b; c; % valid
 	return true;
@@ -661,11 +767,11 @@ f.(
 
 ### Optional Parameters
 ```cp
-func myFunction(
+function myFunction(
 	required: int,
 	optional1: int = default1,
 	optional2: int = default2,
-	optional3 as opt3: int = default3,
+	optional3= opt3: int ?= default3,
 ): void {
 	required;  % int
 	optional1; % int
@@ -684,93 +790,14 @@ myFunction.(a, b, optional3= d, optional2= c); % `myFunction.(a, b, c, d)`, but 
 ```
 
 
-### Async Functions & Promises
+
+## Type Functions (FUTURE)
 ```cp
-func async my_async_function(x: int, y: float, z: str): bool {
-	let xx: int   | int^   = x;
-	let yy: float | float^ = y;
-	let zz: str   | str^   = z;
-	let await_x: int   = x~~;
-	let await_y: float = y~~;
-	let await_z: str   = z~~;
-	return true;
-}
+typefunc Box<T> => [value: T];
+type S = Box.<int>;
+type R = Box.<T= int>;
 
-let promise: bool^ = my_async_function.(42, 4.2, "0.42"); %: Promise.<bool>
-promise != true;
-let awaited: bool = promise~~;
-awaited == true;
-
-let call_and_await: bool = my_async_function.(42, 4.2, "0.42")~~;
-call_and_await == true;
-
-many.function~~.calls.().and.()~~.awaits.may~~.be.().chained.()~~;
-```
-
-
-### Generator Functions
-```cp
-func gen my_gen_function(x: int, y: float, z: str): str {
-	let xx: int = x + 2;
-	yield """{{ xx }}""";
-
-	let yy: float = y * 2;
-	yield """{{ yy }}""";
-
-	yield """{{ z }}{{ z }}""";
-}
-
-let generator: str* = my_gen_function.(42, 4.2, "hello"); %: Generator.<str>
-generator.done == false;
-
-let xxx: str? = generator++;
-generator.done == false;
-xxx == "44";
-
-let yyy: str? = generator++;
-generator.done == false;
-yyy == "8.4";
-
-let zzz: str? = generator++;
-generator.done == false;
-zzz == "hellohello";
-
-let last: str? = generator++;
-generator.done == true;
-last == null;
-
-many.function++.calls.().and.()++.nexts.may++.be.().chained.()++;
-```
-
-### Async Generator Functions
-```cp
-func async gen my_async_gen_function(x: int, y: float, z: str): str {
-	let xx: int = x~~ + 2;
-	yield """{{ xx }}""";
-
-	let yy: float = y~~ * 2;
-	yield """{{ yy }}""";
-
-	yield """{{ z~~ }}{{ z~~ }}""";
-}
-
-let generator: AsyncGenerator.<str> = my_async_gen_function.(42, 4.2, "hello")~~;
-generator.done == false;
-
-let xxx: str?^ = generator++;
-generator.done == false;
-xxx~~ == "44";
-
-let yyy: str?^ = generator++;
-generator.done == false;
-yyy~~ == "8.4";
-
-let zzz: str?^ = generator++;
-generator.done == false;
-zzz~~ == "hellohello";
-
-let last: str?^ = generator++;
-generator.done == false;
-last~~ == null;
-generator.done == true;
+typefunc Or.<A, B= Bravo ?= null> = A | Bravo;
+type U = Or.<int>;              %: int | null
+type V = Or.<B= float, A= int>; %: int | float
 ```
