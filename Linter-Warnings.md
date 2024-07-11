@@ -62,17 +62,18 @@ Take one of the following actions:
 - Update the field’s access modifier to match the non-private method.
 
 
-## "Constructor parameter field ___ is non-public and is declared with a mutable type."
+## "Constructor parameter field ___ is non-public and is passed a mutable argument."
 
 ### Details
-When a constructor parameter field is non-public and has a mutable type, a caller may provide an object as the argument
-and then mutate that same object after the construction takes place. Because the field is non-public,
+When a constructor parameter field is non-public and is provided a mutable object as its arument,
+a caller may then mutate that object after the construction takes place. Because the field is non-public,
 mutating the constructor argument after construction results in a breach of encapsulation.
 Mutable fields aren’t inherently bad, but because this is a *constructor parameter field*,
 it means the field is directly assigned the constructor argument given, which is accessible outside the class.
 
 ### Suggestion
 Take one of the following actions:
+- Only pass non-mutable arguments to the constructor field.
 - Refacator the constructor parameter field into a regular class field
 	and then assign it a copy/clone of the argument within the constructor body.
 - Change the constructor parameter field type so that it takes a value object instead of a reference object.
@@ -81,18 +82,6 @@ Take one of the following actions:
 
 
 # Type Safety
-
-
-## "Function ___ returns a type union of `void` and non-`void`."
-
-### Details
-A function that returns type `T | void` (where `T` is a non-`void` type) can be problematic,
-because either a value is returned or no value is returned, depending on certain circumstances or conditions.
-Functions should be predictable and should either always return a value or never return a value.
-Callers of the function need to know whether or not to treat the function call as a value.
-
-### Suggestion
-Pick either `void` or a non-`void` type to return, or use function overloading to split its type signature.
 
 
 ## "Instance method ___ does not reference `this` or `super`."
@@ -121,21 +110,21 @@ is unnecessary overhead since there’s nothing left to do with the result of th
 Thus the runtime will instead *reuse* the outer function’s frame if the inner function call is in “tail position”.
 
 When a function body contains as its a last statement a function call that returns the same type as the outer function,
-it doesn’t utilize tail calls if that last statement is not in “tail position” (directly returned).
+it doesn’t utilize tail calls unless that last statement is in “tail position” (directly returned).
 For `void` functions, this is a common oversight since developers don’t usually think to directly return `void`.
 
 Example:
 ```cp
-func say_a(): void => print.("A");
-func say_b(): void => print.("B");
-func say_c(): void => print.("C");
+function say_a(): void => print.("A");
+function say_b(): void => print.("B");
+function say_c(): void => print.("C");
 
-func say_abc(): void {
+function say_abc(): void {
 	say_a.();
 	say_b.();
 	say_c.(); % Warning: not in tail position; uses a separate stack frame
 }
-func say_abc_with_tail(): void {
+function say_abc_with_tail(): void {
 	say_a.();
 	say_b.();
 	return say_c.(); % is in tail position; reuses the stack frame of `say_abc_with_tail`
@@ -160,4 +149,4 @@ which will result in just one promise that takes care of all of the iterations c
 
 ### Suggestion
 Refactor the loop into a `for-await-of` loop, or use a `.forEach.()` or `.forEvery.()` method call
-and provide an async callback function as the argument.
+and provide a callback function (which itself may contain awaits) as the argument.
