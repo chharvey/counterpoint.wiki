@@ -47,20 +47,13 @@ type 'Typė Nāmė' = TypeExpr;
 ## Types
 
 
-### Never
+### Nothing
 ```cp
 functionThrows.(); % never completes execution; throws an error
 
-let n: never = sync {
+let n: nothing = {
 	throw Exception.("n is never assigned");
 };
-```
-
-
-### Keys (FUTURE)
-```cp
-let a: .key = .key;
-let b: .'quoted-key' = .'quoted-key';
 ```
 
 
@@ -77,6 +70,30 @@ set b = false;
 ```
 
 
+### Symbols
+```cp
+let var a: sym = @my_symbol;
+set a = @your_symbol;
+let b: @symbol = @symbol;
+let c: @'quóted-sym!' = @'quóted-sym!';
+```
+
+
+### Natural (FUTURE)
+```cp
+let var n: nat = +42;
+set n = +42_000;
+set n = +-42; %> TypeError
+
+let bin:  nat = +\b10_1010;
+let quad: nat = +\q222;
+let sex:  nat = +\s110;
+let oct:  nat = +\o52;
+let hex:  nat = +\x2a;
+let htd:  nat = +\z16; % hexatridecimal (base 36)
+```
+
+
 ### Integer
 ```cp
 let var i: int = 42;
@@ -85,7 +102,7 @@ set i = 42_000;
 
 let bin:  int = \b10_1010;
 let quad: int = \q222;
-let sex:  int = \x110;
+let sex:  int = \s110;
 let oct:  int = \o52;
 let hex:  int = \x2a;
 let htd:  int = \z16; % hexatridecimal (base 36)
@@ -178,19 +195,26 @@ set interp_comment = """
 
 ### Object
 ```cp
-let var anything: Object = null;
-set anything = .FORTY_TWO;
-set anything = true;
-set anything = 42;
-set anything = 4.2e+1;
-set anything = "forty-two";
+let var some_reference_object: Object = List.<null>([null]);
+set some_reference_object = List.<sym>([@forty_two]);
+set some_reference_object = List.<bool>([true]);
+set some_reference_object = List.<nat>([+42]);
+set some_reference_object = List.<int>([42]);
+set some_reference_object = List.<float>([4.2e+1]);
+set some_reference_object = List.<str>(["forty-two"]);
 ```
 
 
-### Unknown
+### Anything
 ```cp
-let anything: Object = any_object;
-let literally_anything: unknown = anything;
+let var some_value: anything = null;
+set some_value = @forty_two;
+set some_value = true;
+set some_value = +42;
+set some_value = 42;
+set some_value = 4.2e+1;
+set some_value = "forty-two";
+set some_value = some_reference_object;
 ```
 
 
@@ -200,8 +224,8 @@ let literally_anything: unknown = anything;
 
 ### Type Operators
 ```cp
-type Nullable      = T?; % T | null
-type Exceptionable = T!; % T | Exception % (FUTURE)
+type MaybeOf       = T?; % Maybe.<T>     % (FUTURE)
+type ResultOf      = T!; % Result.<T>    % (FUTURE)
 type GeneratorOf   = T*; % Generator.<T> % (FUTURE)
 type PromiseOf     = T^; % Promise.<T>   % (FUTURE)
 
@@ -214,14 +238,44 @@ type MutableOf = mut T; % allows mutations, state changes
 
 ### Unary Operators
 ```cp
-let is_falsy: bool = !a; % `true` iff `a` is `null`, `false`, of type `void`, or an exception
+let is_falsy: bool = !a; % `true` iff `a` is `null`, `false`, or an instance of `Exception` or `None` or `Fail`
 let is_empty: bool = ?a; % `true` iff `a` is falsy, a zero, or an empty string/collection
 
 let affirm: int | float = +a; % the value of a numeric value, otherwise no-op
 let negate: int | float = -a; % negates a numeric value only
 
-let 'await': unknown = a~~; % (FUTURE)
-let next:    unknown = a++; % (FUTURE)
+let 'await': anything = a~~; % (FUTURE)
+let next:    anything = a++; % (FUTURE)
+```
+
+
+### Claims and Casts (FUTURE)
+```cp
+interface nominal Cat extends Animal {
+	name: str;
+	meow(): void;
+}
+type MockCat = [name: str, meow: () => void];
+
+claim my_cat: Cat;
+
+let type_claim_only: MockCat | str = my_cat as <MockCat | str>;
+
+let upcast:         Animal       = my_cat as Animal;
+let throws:         nothing      = my_cat as Dog; %> Error
+let cast_to_maybe:  Maybe.<Dog>  = my_cat as? Dog;
+let cast_to_result: Result.<Dog> = my_cat as! Dog;
+
+cast_to_maybe  == None.<Dog>(); %== true
+cast_to_result == Fail.<Dog>(); %== true
+
+(my_cat as? Animal) is Some; %== true
+(my_cat as! Animal) is Ok;   %== true
+
+let unwrap_maybe:  int = Some.<int>(42)~?;
+let unwrap_maybe:  int = None.<int>()~?; %> Error
+let unwrap_result: int = Ok.<int>(42)~!;
+let unwrap_result: int = Fail.<int>()~!; %> Error
 ```
 
 
@@ -234,15 +288,19 @@ let division:       int | float = a / b;
 let expenontiation: int | float = a ^ b;
 
 3   / 2 == 1;
-3.0 / 2 == 1.5;
+3.0 / 2; % error
+3.0 / 2.0 == 1.5;
 
-3.0 / 0; % error
+3 / 0;     % error
+3.0 / 0.0; % error
 
 4   ^ -2 == 0;
-4.0 ^ -2 == 0.0625;
+4.0 ^ -2; % error
+4.0 ^ -2.0 == 0.0625;
 
 -3  ^ 2  == 9;
 -(3 ^ 2) == -9;
+-4.0 ^ 0.5; % error
 
 a ^ b ^ c == a ^ (b ^ c);
 ```
@@ -377,6 +435,16 @@ let override_count: [count: int] = [count= 2];
 override_count.count == 2; % not size
 ```
 
+#### Punning for Record Properties (FUTURE)
+```cp
+let x: int = 42;
+
+[
+	y= 43,
+	x$,    % x= x
+];
+```
+
 
 ### Lists
 ```cp
@@ -450,14 +518,53 @@ map !== literal; % but not referentially identical
 ```
 
 
-### Punning for Record Properties (FUTURE)
-```cp
-let x: int = 42;
 
-[
-	y= 43,
-	x$,    % x= x
-];
+## Algebraic Data Types (FUTURE)
+
+
+### Maybe
+```cp
+let var x: Maybe.<int> = Some.<int>(42);
+let shorthand_x: int? = x; % `Maybe.<int>`
+let y: Maybe.<int> = x.then.((value) => value + 1);
+y == Some.<int>(43); %== true
+!!y;                 %== true
+
+set x = None.<int>();
+let z: Maybe.<int> = x.then.((value) => value + 1);
+z == None.<int>(); %== true
+z === x;           %== false
+!!z;               %== false
+
+let var cat: Maybe.<Cat> = Some.<Cat>(Cat.("Sprinkles"));
+cat.name;  %> Error
+cat?.name; %== "Sprinkles"
+
+set cat = None.<Cat>();
+cat?.name == None.<str>(); %== true
+```
+
+
+### Result
+```cp
+let var x: Result.<int> = Ok.<int>(42);
+let shorthand_x: int! = x; % `Result.<int>`
+let y: Result.<int> = x.then.((value) => value + 1);
+y == Ok.<int>(43); %== true
+!!y;               %== true
+
+set x = Fail.<int>("err!");
+let z: Result.<int> = x.then.((value) => value + 1);
+z == Fail.<int>("err!"); %== true
+z === x;                 %== false
+!!z;                     %== false
+
+let var cat: Result.<Cat> = Ok.<Cat>(Cat.("Sprinkles"));
+cat.name;  %> Error
+cat!.name; %== "Sprinkles"
+
+set cat = Fail.<Cat>("err!");
+cat!.name == Fail.<str>("err!"); %== true
 ```
 
 
@@ -604,77 +711,13 @@ for item: T of iterable do {
 ```cp
 let var counter: int = 0;
 
-let expr: str = sync {
+let expr: str = {
 	let message: str = "value";
 	set counter += 1;
 	message;
 };
 counter == 1;
 expr == "value";
-
-let prom: str = async {
-	set counter += 1;
-	"done";
-};
-prom != "done";
-counter == 1;
-prom~~ == "done";
-counter == 2;
-```
-
-
-### Async Blocks & Promises
-```cp
-function my_function(x: int, y: float, z: str): bool {
-	return true;
-}
-
-let promise: Promise.<bool> = async { my_function.(42, 4.2, "0.42"); };
-
-let promise_shorthand: bool^ = promise; %: Promise.<bool>
-
-promise != true;
-let awaited: bool = promise~~;
-awaited == true;
-
-let call_and_await: bool = (async { my_function.(42, 4.2, "0.42"); })~~;
-call_and_await == true;
-
-many.function~~.calls.().and.()~~.awaits.may~~.be.().chained.()~~;
-```
-
-
-### Generators
-```cp
-type StringGenerator = Generator.<str>; %: Promise.<unknown, str>
-
-let generator: Generator.<str> = async {
-	let xx: int = 42 + 2;
-	yield """{{ xx }}""";
-
-	let yy: float = 4.2 * 2;
-	yield """{{ yy }}""";
-
-	yield """{{ "hello" }}{{ "hello" }}""";
-
-	null;
-};
-
-let generator_shorthand: str* = generator; %: Generator.<str>
-
-let xxx: [str?, PromiseStatus] = generator++;
-xxx == ["44", .PENDING];
-
-let yyy: [str?, PromiseStatus] = generator++;
-yyy == ["8.4", .PENDING];
-
-let zzz: [str?, PromiseStatus] = generator++;
-zzz == ["hellohello", .PENDING];
-
-let last: [str?, PromiseStatus] = generator++;
-last == [null, .FULFILLED];
-
-many.function++.calls.().and.()++.nexts.may++.be.().chained.()++;
 ```
 
 
@@ -690,20 +733,25 @@ function func_implicit_return(x: int, y: float, z: str): bool
 let result:     bool = my_function.(42, 4.2, "0.42");
 let call_named: bool = my_function.(42, z= "0.42", y= 4.2);
 
-function return_nothing(): void {
-	print.("void function returns nothing");
+function return_void(): void {
+	print.("void function returns, but returns no value.");
+	return;
 }
-let not_a_value: void    = return_nothing.(); %> Error
-let not_a_value: unknown = return_nothing.(); %> Error
+let cannot_assign_void_function_call: void     = return_void.(); %> Error
+let cannot_assign_void_function_call: anything = return_void.(); %> Error
+
+function throws(): nothing {
+	throw Error.("function doesn’t even return at all.");
+}
 
 function overloaded(x: int): void {
-	print.("overload 1");
+	return print.("overload 1");
 }
 function overloaded(y: int): void {
-	print.("overload 2");
+	return print.("overload 2");
 }
 function overloaded(z: str): void {
-	print.("overload 3");
+	return print.("overload 3");
 }
 overloaded.(0);    %> "overload 1"
 overloaded.(x= 1); %> "overload 1"
@@ -790,6 +838,27 @@ myFunction.(a, b, optional3= d, optional2= c); % `myFunction.(a, b, c, d)`, but 
 ```
 
 
+### Async Calls
+```cp
+function my_function(x: int, y: float, z: str): bool {
+	return true;
+}
+
+let promise: Promise.<bool> = my_function...(42, 4.2, "0.42");
+
+let promise_shorthand: bool^ = promise; %: Promise.<bool>
+
+promise != true;
+let awaited: bool = promise~~;
+awaited == true;
+
+let call_and_await: bool = my_function...(42, 4.2, "0.42")~~;
+call_and_await == true;
+
+many.function~~.calls.().and...()~~.awaits.may~~.be...().chained.()~~;
+```
+
+
 
 ## Type Functions (FUTURE)
 ```cp
@@ -800,4 +869,37 @@ type R = Box.<T= int>;
 typefunc Or.<A, B= Bravo ?= null> = A | Bravo;
 type U = Or.<int>;              %: int | null
 type V = Or.<B= float, A= int>; %: int | float
+```
+
+
+
+## Generators (FUTURE)
+```cp
+let generator: Generator.<str> = Generator.<str>(('yield', 'return') {
+	let xx: int = 42 + 2;
+	'yield'.("""{{ xx }}""");
+
+	let yy: float = 4.2 * 2.0;
+	'yield'.("""{{ yy }}""");
+
+	'yield'.("""{{ "hello" }}{{ "hello" }}""");
+
+	'return'.();
+});
+
+let generator_shorthand: str* = generator; %: Generator.<str>
+
+let xxx: [str?, bool] = [generator++, generator.done];
+xxx == [Some.<str>("44"), false];
+
+let yyy: [str?, bool] = [generator++, generator.done];
+yyy == [Some.<str>("8.4"), false];
+
+let zzz: [str?, bool] = [generator++, generator.done];
+zzz == [Some.<str>("hellohello"), false];
+
+let last: [str?, bool] = [generator++, generator.done];
+last == [None.<str>(), true];
+
+many.function++.calls.().and.()++.nexts.may++.be.().chained.()++;
 ```
