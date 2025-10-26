@@ -13,11 +13,11 @@ which could potentially lead to logic errors, strange/unexpected behavior, or po
 ## "Unfixed variable/parameter ___ is never reassigned."
 
 ### Details
-Variables declared with `unfixed` are intended to be reassigned.
-Since this variable is never reassigned, the `unfixed` modifier leaves its state more vulnerable than necessary.
+Variables declared with `var` are intended to be reassigned.
+Since this variable is never reassigned, the `var` modifier leaves its state more vulnerable than necessary.
 
 ### Suggestion
-Remove variable modifier `unfixed`.
+Remove variable modifier `var`.
 
 
 ## "Variable/Parameter ___ of mutable type is never mutated before its lifecycle ends."
@@ -25,26 +25,26 @@ Remove variable modifier `unfixed`.
 ### Details
 Mutable types can be modified, i.e. their properties can change.
 Since this variable is never modified over the duration of its lifecycle,
-the `mutable` type operator leaves its state more vulnerable than necessary.
+the `mut` type operator leaves its state more vulnerable than necessary.
 
-In the case of variable/parameter destructuring, the `mutable` operator should never be used,
+In the case of variable/parameter destructuring, the `mut` operator should never be used,
 since the destructured object is not assigned to a single variable.
-If needing to reassign a destructured variable, use the `unfixed` modifier.
+If needing to reassign a destructured variable, use the `var` modifier.
 
 ### Suggestion
-Remove type operator `mutable`.
+Remove type operator `mut`.
 
 
 ## "Mutating method ___ does not contain any mutating statements."
 
 ### Details
-Methods declared with `mutating` are intended to modify instances,
+Methods declared with `mut` are intended to modify instances,
 and can only be called in contexts in which the instance may be modified.
-Since this method never modifies the instance, the `mutating` modifier
+Since this method never modifies the instance, the `mut` modifier
 restricts it from being called in non-mutating contexts.
 
 ### Suggestion
-Remove `mutating` from the method header.
+Remove `mut` from the method header.
 
 
 ## "Private field ___ of mutable type is returned in non-private method ___."
@@ -84,11 +84,13 @@ Take one of the following actions:
 # Type Safety
 
 
-## "Instance method ___ does not reference `this` or `super`."
+## "Instance method ___ does not reference `this`, `super`, or any protected/private members."
 
 ### Details
 Instance methods are intended to be applicable to instances of a class.
-Since this method never references the instance, it is needessly added to the inheritance chain.
+Since this method never references the instance,
+nor does it access any protected or private members of an instance,
+it is needessly added to the inheritance chain.
 
 ### Suggestion
 Make this method a `static` method or declare it as a function outside the class.
