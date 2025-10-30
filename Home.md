@@ -1,1 +1,1 @@
-Welcome to the solid wiki!
+Welcome to the Counterpoint wiki!

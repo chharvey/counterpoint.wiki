@@ -25,7 +25,7 @@ no nesting %%
 ```cp
 let variable_name: TypeExpr = expr;
 
-let unfixed reassignable: TypeExpr = expr;
+let var reassignable: TypeExpr = expr;
 set reassignable = other_expr;
 
 let 'váriåblė nāmė': TypeExpr = expr;
@@ -33,6 +33,7 @@ let 'váriåblė nāmė': TypeExpr = expr;
 let optional_variable?: TypeExpr;
 optional_variable == null; %== true
 set optional_variable = expr;
+set optional_variable = null; %> Error
 ```
 
 
@@ -195,13 +196,13 @@ set interp_comment = """
 
 ### Object
 ```cp
-let var some_reference_object: Object = List.<null>([null]);
-set some_reference_object = List.<sym>([@forty_two]);
-set some_reference_object = List.<bool>([true]);
-set some_reference_object = List.<nat>([+42]);
-set some_reference_object = List.<int>([42]);
-set some_reference_object = List.<float>([4.2e+1]);
-set some_reference_object = List.<str>(["forty-two"]);
+let var some_reference_object: Object = List.<null>((null,));
+set some_reference_object = List.<sym>((@forty_two,));
+set some_reference_object = List.<bool>((true,));
+set some_reference_object = List.<nat>((+42,));
+set some_reference_object = List.<int>((42,));
+set some_reference_object = List.<float>((4.2e+1,));
+set some_reference_object = List.<str>(("forty-two",));
 ```
 
 
@@ -255,7 +256,7 @@ interface nominal Cat extends Animal {
 	name: str;
 	meow(): void;
 }
-type MockCat = [name: str, meow: () => void];
+type MockCat = (name: str, meow: () => void);
 
 claim my_cat: Cat;
 
@@ -333,7 +334,7 @@ let inequality:  bool = a != b;
 0.0 !== -0.0; % -0.0 and 0.0 are not identical
 0.0 ==  -0.0;
 42  !== 42.0;
-42  ==  42.0;
+42  ==  42.0; % mathematically equal values are equal (even if different types)
 ""  === "";   % strings are value objects
 ""  ==  "";
 ```
@@ -381,7 +382,7 @@ set x ||= expr; % x = x || (expr) % short-circuits
 
 ### Tuples
 ```cp
-let tuple: [int, float, str] = [3, 4.0, "five"];
+let tuple: (int, float, str) = (3, 4.0, "five");
 let a: int   = tuple.0; % 3
 let b: float = tuple.1; % 4.0
 let c: str   = tuple.2; % "five"
@@ -391,47 +392,52 @@ tuple.-2 == tuple.1;
 tuple.3;  % TypeError
 tuple.-4; % TypeError
 
-[3, 4.0, "five"] ==  [3, 4.0, "five"]; % equal by component
-[3, 4.0, "five"] === [3, 4.0, "five"]; % also identical by value
+(3, 4.0, "five") ==  (3, 4.0, "five"); % equal by component
+(3, 4.0, "five") === (3, 4.0, "five"); % also identical by value
 tuple ==  tuple;
 tuple === tuple;
+
+let tuple_with_one_entry_must_have_comma: (int,) = (42,);
 ```
 
 
 ### Records
 ```cp
-let record: [
+let record: (
 	alpha:   int,
 	bravo:   float,
 	charlie: str,
-] = [
+) = (
 	alpha=   3,
 	bravo=   4.0,
 	charlie= "five",
-];
+);
 let a: int   = record.alpha;   % 3
 let b: float = record.bravo;   % 4.0
 let c: str   = record.charlie; % "five"
 record.charles; % TypeError
 
-[a= 3, b= 4.0, c= "five"] ==  [b= 4.0, a= 3, c= "five"]; % equal by component
-[a= 3, b= 4.0, c= "five"] === [a= 3, c= "five", b= 4.0]; % also identical by value
+(a= 3, b= 4.0, c= "five") ==  (b= 4.0, a= 3, c= "five"); % equal by component
+(a= 3, b= 4.0, c= "five") === (a= 3, c= "five", b= 4.0); % also identical by value
 record ==  record;
 record === record;
 
 let delta: int = 16;
-let record1: [delta: int] = [delta= 32];
-let record2: [delta: int] = [delta= delta]; % outer `delta`
+let record1: (delta: int) = (delta= 32);
+let record2: (delta: int) = (delta= delta); % outer `delta`
 delta   == 16;
-record1 == [delta= 32];
-record2 == [delta= 16];
+record1 == (delta= 32);
+record2 == (delta= 16);
 
-let record: [dupe_key: bool] = [
+let record: (
+	dupe_key: bool,
+	dupe_key: true | false, %> Error
+) = (
 	dupe_key= true,
-	dupe_key= false, % Error
-];
+	dupe_key= false, %> Error
+);
 
-let override_count: [count: int] = [count= 2];
+let override_count: (count: int) = (count= 2);
 override_count.count == 2; % not size
 ```
 
@@ -439,82 +445,91 @@ override_count.count == 2; % not size
 ```cp
 let x: int = 42;
 
-[
+(
 	y= 43,
 	x$,    % x= x
-];
+);
 ```
 
 
 ### Lists
 ```cp
-let list: (int | float | str)[] = List.<int | float | str>([3, 4.0, "five"]);
+let list_constructor: List.<int | float | str> = List.<int | float | str>((3, 4.0, "five"));
+let list:             [int | float | str]      = [3, 4.0, "five"];
+
 let a: int | float | str = list.[0]; % 3
 let b: int | float | str = list.[1]; % 4.0
 let c: int | float | str = list.[2]; % "five"
 list.count == 3; % size
 
-List.<int | float | str>([3, 4.0, "five"]) ==  List.<int | float | str>([3, 4.0, "five"]); % equal by component
-List.<int | float | str>([3, 4.0, "five"]) !== List.<int | float | str>([3, 4.0, "five"]); % but not referentially identical
+[3, 4.0, "five"] ==  [3, 4.0, "five"]; % equal by component
+[3, 4.0, "five"] !== [3, 4.0, "five"]; % but not referentially identical
 list ==  list;
 list === list; % a pointer is always referentially identical to itself
-list ==  [3, 4.0, "five"]; % lists can be component-wise equal to tuples
 ```
 
 
 ### Dicts
 ```cp
-let dict: [:int | float | str] = Dict.<int | float | str>([
+let dict_constructor: Dict.<int | float | str> = Dict.<int | float | str>((
 	alpha=   3,
 	bravo=   4.0,
 	charlie= "five",
-]);
-let a: int | float | str = dict.[.alpha];   % 3
-let b: int | float | str = dict.[.bravo];   % 4.0
-let c: int | float | str = dict.[.charlie]; % "five"
+));
+let dict: [: int | float | str] = [
+	alpha=   3,
+	bravo=   4.0,
+	charlie= "five",
+];
+
+let a: int | float | str = dict.[@alpha];   % 3
+let b: int | float | str = dict.[@bravo];   % 4.0
+let c: int | float | str = dict.[@charlie]; % "five"
 dict.count == 3; % size
 
-Dict.<int | float | str>([a= 3, b= 4.0, c= "five"]) ==  Dict.<int | float | str>([a= 3, b= 4.0, c= "five"]); % equal by component
-Dict.<int | float | str>([a= 3, b= 4.0, c= "five"]) !== Dict.<int | float | str>([a= 3, b= 4.0, c= "five"]); % but not referentially identical
+[a= 3, b= 4.0, c= "five"] ==  [a= 3, b= 4.0, c= "five"]; % equal by component
+[a= 3, b= 4.0, c= "five"] !== [a= 3, b= 4.0, c= "five"]; % but not referentially identical
 dict ==  dict;
 dict === dict; % a pointer is always referentially identical to itself
-dict ==  [charlie= "five", bravo= 4.0, alpha= 3]; % dicts can be component-wise equal to records
 ```
 
 
 ### Sets
 ```cp
-let 'set': (int | float | str){} = Set.<int | float | str>([3, 4.0, "five"]);
+let set_constructor: Set.<int | float | str> = Set.<int | float | str>((3, 4.0, "five"));
+let 'set':           {int | float | str}     = {3, 4.0, "five"};
+
 'set'.[3];   %== true
 'set'.[4.0]; %== true
 'set'.[5];   %== false
 'set'.count; %== 3
 
-let literal: (int | float | str){} = {"five", 4.0, 3};
-'set' ==  literal; % equal by component
-'set' !== literal; % but not referentially identical
+{3, 4.0, "five"} ==  {3, 4.0, "five"}; % equal by component
+{3, 4.0, "five"} !== {3, 4.0, "five"}; % but not referentially identical
 ```
 
 
 ### Maps
 ```cp
-let map: {int | str  ->  str | [str] | [i: {str -> str}]} = Map.<int | str, str | [str] | [i: {str -> str}]>([
-	[1,     "who"],
-	["2nd", ["what"]],
-	[1 + 2, [i= {"don’t" -> "know"}]],
-]);
-map.[1]        == "who";
-map.["2nd"]!.0 == "what";
-map.[3]!.i     == {"don’t" -> "know"};
+
+let map_constructor: Map.<int | str, str | (str,) | (i: Map.<str, str>)> = Map.<int | str, str | (str,) | (i: Map.<str, str>)>((
+	(1,     "who"),
+	("2nd", ("what",)),
+	(1 + 2, (i= Map.<str, str>((("don’t", "know"))))),
+));
+let map: {int | str -> str | (str,) | (i: {str -> str})} = {
+	1     -> "who",
+	"2nd" -> ("what",),
+	1 + 2 -> (i= {"don’t" -> "know"}),
+};
+
+map.[1]       == "who";
+map.["2nd"].0 == "what";
+map.[3].i     == {"don’t" -> "know"};
 map.count; %== 3
 
-let literal: {int | str  ->  str | [str] | [i: {str -> str}]} = {
-	1     -> "who",
-	1 + 2 -> [i= Map.<str>([["don’t", "know"]])],
-	"2nd" -> ["what"],
-};
-map ==  literal; % equal by component
-map !== literal; % but not referentially identical
+map ==  map_constructor; % equal by component
+map !== map_constructor; % but not referentially identical
 ```
 
 
@@ -526,12 +541,12 @@ map !== literal; % but not referentially identical
 ```cp
 let var x: Maybe.<int> = Some.<int>(42);
 let shorthand_x: int? = x; % `Maybe.<int>`
-let y: Maybe.<int> = x.then.((value) => value + 1);
+let y: Maybe.<int> = x.then.(\(value) => value + 1);
 y == Some.<int>(43); %== true
 !!y;                 %== true
 
 set x = None.<int>();
-let z: Maybe.<int> = x.then.((value) => value + 1);
+let z: Maybe.<int> = x.then.(\(value) => value + 1);
 z == None.<int>(); %== true
 z === x;           %== false
 !!z;               %== false
@@ -549,12 +564,12 @@ cat?.name == None.<str>(); %== true
 ```cp
 let var x: Result.<int> = Ok.<int>(42);
 let shorthand_x: int! = x; % `Result.<int>`
-let y: Result.<int> = x.then.((value) => value + 1);
+let y: Result.<int> = x.then.(\(value) => value + 1);
 y == Ok.<int>(43); %== true
 !!y;               %== true
 
 set x = Fail.<int>("err!");
-let z: Result.<int> = x.then.((value) => value + 1);
+let z: Result.<int> = x.then.(\(value) => value + 1);
 z == Fail.<int>("err!"); %== true
 z === x;                 %== false
 !!z;                     %== false
@@ -570,16 +585,16 @@ cat!.name == Fail.<str>("err!"); %== true
 
 ### Mutable Types
 ```cp
-let list: mut List.<int | float | str> = List.<int | float | str>([3, 4.0, "five"]);
+let list: mut [int | float | str] = [3, 4.0, "five"];
 set list.[0] = "three";
 list == ["three", 4.0, "five"];
 
-let dict: mut Dict.<int | float | str> = Dict.<int | float | str>([
+let dict: mut [: int | float | str] = [
 	alpha=   3,
 	bravo=   4.0,
 	charlie= "five",
-]);
-set dict.[.alpha] = "three";
+];
+set dict.[@alpha] = "three";
 dict == [
 	alpha=   "three",
 	bravo=   4.0,
@@ -590,17 +605,17 @@ dict == [
 
 ### Optional Entries
 ```cp
-let tuple: [int, float, ?:str] = [3, 4.0];
+let tuple: (int, float, ?:str) = (3, 4.0);
 let nullish_string: str | null = tuple.2;
 
-let record [
+let record: (
 	alpha?:  int,
 	bravo:   float,
 	charlie: str,
-] = [
+) = (
 	bravo=   4.0,
 	charlie= "five",
-];
+);
 let nullish_int: int | null = record.alpha;
 ```
 
@@ -631,20 +646,6 @@ if true then {
 
 unless expression then {
 	run_if_false;
-} else {
-	run_otherwise;
-};
-
-unless expression then {
-	run_if_false_then_exit;
-} else unless expression2 then {
-	run_if_false_then_exit;
-} else {
-	run_otherwise;
-};
-
-unless false then {
-	dangling_else;
 };
 ```
 
@@ -758,14 +759,14 @@ overloaded.(x= 1); %> "overload 1"
 overloaded.(y= 1); %> "overload 2"
 overloaded.("10"); %> "overload 3"
 
-let my_lambda: (int, float, str) => bool = (x, y, z) { return true; };
-let lambda_implicit_return: (int, float, str) => bool = (x, y, z) => true;
+let my_lambda: \(int, float, str) => bool = \(x, y, z) { return true; };
+let lambda_implicit_return: \(int, float, str) => bool = \(x, y, z) => true;
 
-function higher_order_function(fn: () => bool): void {
+function higher_order_function(fn: \() => bool): void {
 	fn; % lambdas can be referenced uncalled
 	let b: bool = fn.();
 }
-let higher_order_lambda: (() => bool) => void = higher_order_function; %> Error: uncalled named function
+let higher_order_lambda: \(\() => bool) => void = higher_order_function; %> Error: uncalled named function
 ```
 
 
@@ -775,7 +776,7 @@ function named_params(x: int, y: float, z: str): bool { return true; }
 named_params.(x= 42, y= 4.2, z= "0.42"); % valid
 named_params.(42, 4.2, "0.42");          % also valid
 
-let lambda_named_params: (x: int, y: float, z: str) => bool = (x, y, z) { return true; };
+let lambda_named_params: \(x: int, y: float, z: str) => bool = \(x, y, z) { return true; };
 lambda_named_params.(x= 42, y= 4.2, z= "0.42"); % valid
 lambda_named_params.(42, 4.2, "0.42");          % also valid
 
@@ -787,7 +788,7 @@ function named_aliases(x= a: int, y= b: float, z= c: str): bool {
 named_aliases.(x= 42, y= 4.2, z= "0.42"); % valid
 named_aliases.(a= 42, b= 4.2, c= "0.42"); % invalid!
 
-let lambda_named_aliases: (x: int, y: float, z: str) => bool = (x= a, y= b, z= c) {
+let lambda_named_aliases: \(x: int, y: float, z: str) => bool = \(x= a, y= b, z= c) {
 	x; y; z; %> ReferenceErrors
 	a; b; c; % valid
 	return true;
@@ -795,7 +796,7 @@ let lambda_named_aliases: (x: int, y: float, z: str) => bool = (x= a, y= b, z= c
 lambda_named_aliases.(x= 42, y= 4.2, z= "0.42"); % valid
 lambda_named_aliases.(a= 42, b= 4.2, c= "0.42"); % invalid!
 
-let lambda_unnamed: (int, float, str) => bool = (x, y, z) { return true; };
+let lambda_unnamed: \(int, float, str) => bool = \(x, y, z) { return true; };
 lambda_unnamed.(42, 4.2, "0.42");          % valid
 lambda_unnamed.(x= 42, y= 4.2, z= "0.42"); % invalid!
 ```
@@ -862,7 +863,7 @@ many.function~~.calls.().and...()~~.awaits.may~~.be...().chained.()~~;
 
 ## Type Functions (FUTURE)
 ```cp
-typefunc Box<T> => [value: T];
+typefunc Box<T> => (value: T);
 type S = Box.<int>;
 type R = Box.<T= int>;
 
@@ -875,7 +876,7 @@ type V = Or.<B= float, A= int>; %: int | float
 
 ## Generators (FUTURE)
 ```cp
-let generator: Generator.<str> = Generator.<str>(('yield', 'return') {
+let generator: Generator.<str> = Generator.<str>(\('yield', 'return') {
 	let xx: int = 42 + 2;
 	'yield'.("""{{ xx }}""");
 
@@ -889,17 +890,17 @@ let generator: Generator.<str> = Generator.<str>(('yield', 'return') {
 
 let generator_shorthand: str* = generator; %: Generator.<str>
 
-let xxx: [str?, bool] = [generator++, generator.done];
-xxx == [Some.<str>("44"), false];
+let xxx: (str?, bool) = (generator++, generator.done);
+xxx == (Some.<str>("44"), false);
 
-let yyy: [str?, bool] = [generator++, generator.done];
-yyy == [Some.<str>("8.4"), false];
+let yyy: (str?, bool) = (generator++, generator.done);
+yyy == (Some.<str>("8.4"), false);
 
-let zzz: [str?, bool] = [generator++, generator.done];
-zzz == [Some.<str>("hellohello"), false];
+let zzz: (str?, bool) = (generator++, generator.done);
+zzz == (Some.<str>("hellohello"), false);
 
-let last: [str?, bool] = [generator++, generator.done];
-last == [None.<str>(), true];
+let last: (str?, bool) = (generator++, generator.done);
+last == (None.<str>(), true);
 
 many.function++.calls.().and.()++.nexts.may++.be.().chained.()++;
 ```
