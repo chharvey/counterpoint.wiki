@@ -113,12 +113,22 @@ let htd:  int = \z16; % hexatridecimal (base 36)
 ### Float
 ```cp
 let var f: float = 4.2;
-set f = 42.;
 set f = 0.42;
 set f = 42_000.0;
 set f = 4.00_000_2;
 set f = 6.28318e2;  % 628.318
-set f = 6.28318e-2; % 0.0314159
+set f = 6.28318e-2; % 0.0628318
+```
+
+
+### Decimal (FUTURE)
+```cp
+let var d: dec = 4.2d;
+set d = 0.42d;
+set d = 42_000.0d;
+set d = 4.00_000_2d;
+set d = 6.28318e3d;  % 6283.18d
+set d = 6.28318e-3d; % 0.00628318d
 ```
 
 
@@ -214,6 +224,7 @@ set some_value = true;
 set some_value = +42;
 set some_value = 42;
 set some_value = 4.2e+1;
+set some_value = 4.2e+1d;
 set some_value = "forty-two";
 set some_value = some_reference_object;
 ```
@@ -244,6 +255,11 @@ let is_empty: bool = ?a; % `true` iff `a` is falsy, a zero, or an empty string/c
 
 let affirm: int | float = +a; % the value of a numeric value, otherwise no-op
 let negate: int | float = -a; % negates a numeric value only
+
+let convert_to_nat:   nat   = nat   any_numeric_value; % (FUTURE)
+let convert_to_int:   int   = int   any_numeric_value;
+let convert_to_float: float = float any_numeric_value;
+let convert_to_dec:   dec   = dec   any_numeric_value; % (FUTURE)
 
 let 'await': anything = a~~; % (FUTURE)
 let next:    anything = a++; % (FUTURE)
@@ -282,11 +298,11 @@ let unwrap_result: int = Fail.<int>()~!; %> Error
 
 ### Binary Arithmetic
 ```cp
-let addition:       int | float = a + b;
-let subtraction:    int | float = a - b;
-let multiplication: int | float = a * b;
-let division:       int | float = a / b;
-let expenontiation: int | float = a ^ b;
+let addition:       nat | int | float | dec = a + b;
+let subtraction:    nat | int | float | dec = a - b;
+let multiplication: nat | int | float | dec = a * b;
+let division:       nat | int | float | dec = a / b;
+let expenontiation: nat | int | float | dec = a ^ b;
 
 3   / 2 == 1;
 3.0 / 2; % error
@@ -302,6 +318,9 @@ let expenontiation: int | float = a ^ b;
 -3  ^ 2  == 9;
 -(3 ^ 2) == -9;
 -4.0 ^ 0.5; % error
+
+0.1  + 0.2  != 0.3;
+0.1d + 0.2d == 0.3d; % the `dec` type encodes decimal (base 10) values exactly
 
 a ^ b ^ c == a ^ (b ^ c);
 ```
@@ -329,14 +348,16 @@ let nonidentity: bool = a !== b;
 let equality:    bool = a == b;
 let inequality:  bool = a != b;
 
-0   === -0;
-0   ==  -0;
-0.0 !== -0.0; % -0.0 and 0.0 are not identical
-0.0 ==  -0.0;
-42  !== 42.0;
-42  ==  42.0; % mathematically equal values are equal (even if different types)
-""  === "";   % strings are value objects
-""  ==  "";
+0    === -0;
+0    ==  -0;
+0.0  !== -0.0; % floating -0.0 and 0.0 are not identical
+0.0  ==  -0.0;
+0.0d === -0.0d; % decimal zeros are identical
+42   !== 42.0;  % identity is always false for different types
+""   === "";    % strings are value objects (equal strings are identical)
+""   ==  "";
+
+42 == +42 == 42.0 == 42.0d; % mathematically equal values are equal (even for different types)
 ```
 
 
