@@ -7,7 +7,7 @@ and the [Specification](../blob/dev/docs/spec/contents.md).
 
 
 ## Comments
-```cp
+```cpl
 % line comment (no line breaks)
 
 %% block
@@ -22,15 +22,15 @@ no nesting %%
 
 
 ### Variables
-```cp
-let variable_name: TypeExpr = expr;
+```cpl
+val variable_name: TypeExpr = expr;
 
-let var reassignable: TypeExpr = expr;
+val mut reassignable: TypeExpr = expr;
 set reassignable = other_expr;
 
-let 'váriåblė nāmė': TypeExpr = expr;
+val 'váriåblė nāmė': TypeExpr = expr;
 
-let optional_variable?: TypeExpr;
+val optional_variable?: TypeExpr;
 optional_variable == null; %== true
 set optional_variable = expr;
 set optional_variable = null; %> Error
@@ -38,7 +38,7 @@ set optional_variable = null; %> Error
 
 
 ### Type Aliases
-```cp
+```cpl
 type TypeName = TypeExpr;
 type 'Typė Nāmė' = TypeExpr;
 ```
@@ -49,70 +49,70 @@ type 'Typė Nāmė' = TypeExpr;
 
 
 ### Nothing
-```cp
+```cpl
 functionThrows.(); % never completes execution; throws an error
 
-let n: nothing = {
+val n: nothing = {
 	throw Exception.("n is never assigned");
 };
 ```
 
 
 ### Null
-```cp
-let n: null = null;
+```cpl
+val n: null = null;
 ```
 
 
 ### Boolean
-```cp
-let var b: bool = true;
+```cpl
+val mut b: bool = true;
 set b = false;
 ```
 
 
 ### Symbols
-```cp
-let var a: sym = @my_symbol;
+```cpl
+val mut a: sym = @my_symbol;
 set a = @your_symbol;
-let b: @symbol = @symbol;
-let c: @'quóted-sym!' = @'quóted-sym!';
+val b: @symbol = @symbol;
+val c: @'quóted-sym!' = @'quóted-sym!';
 ```
 
 
 ### Natural (FUTURE)
-```cp
-let var n: nat = +42;
+```cpl
+val mut n: nat = +42;
 set n = +42_000;
 set n = +-42; %> TypeError
 
-let bin:  nat = +\b10_1010;
-let quad: nat = +\q222;
-let sex:  nat = +\s110;
-let oct:  nat = +\o52;
-let hex:  nat = +\x2a;
-let htd:  nat = +\z16; % hexatridecimal (base 36)
+val bin:  nat = +\b10_1010;
+val quad: nat = +\q222;
+val sex:  nat = +\s110;
+val oct:  nat = +\o52;
+val hex:  nat = +\x2a;
+val htd:  nat = +\z16; % hexatridecimal (base 36)
 ```
 
 
 ### Integer
-```cp
-let var i: int = 42;
+```cpl
+val mut i: int = 42;
 set i = -42;
 set i = 42_000;
 
-let bin:  int = \b10_1010;
-let quad: int = \q222;
-let sex:  int = \s110;
-let oct:  int = \o52;
-let hex:  int = \x2a;
-let htd:  int = \z16; % hexatridecimal (base 36)
+val bin:  int = \b10_1010;
+val quad: int = \q222;
+val sex:  int = \s110;
+val oct:  int = \o52;
+val hex:  int = \x2a;
+val htd:  int = \z16; % hexatridecimal (base 36)
 ```
 
 
 ### Float
-```cp
-let var f: float = 4.2;
+```cpl
+val mut f: float = 4.2;
 set f = 0.42;
 set f = 42_000.0;
 set f = 4.00_000_2;
@@ -122,8 +122,8 @@ set f = 6.28318e-2; % 0.0628318
 
 
 ### Decimal (FUTURE)
-```cp
-let var d: dec = 4.2d;
+```cpl
+val mut d: dec = 4.2d;
 set d = 0.42d;
 set d = 42_000.0d;
 set d = 4.00_000_2d;
@@ -135,16 +135,16 @@ set d = 6.28318e-3d; % 0.00628318d
 ### String
 
 #### String Literals
-```cp
-let string: str = "hello world";
+```cpl
+val string: str = "hello world";
 
-let with_line_feed: str = "line feed is
+val with_line_feed: str = "line feed is
 preserved";
 
-let with_line_continutation: str = "line feed is\
+val with_line_continutation: str = "line feed is\
 converted to a space";
 
-let with_escapes: str = "
+val with_escapes: str = "
 	- hello\sworld (space)
 	- hello\tworld (tab)
 	- hello\nworld (line feed)
@@ -155,7 +155,7 @@ let with_escapes: str = "
 	- I \u{2764} (❤) Unicode
 ";
 
-let with_instring_comments: str = "
+val with_instring_comments: str = "
 	This is a string! % line comment ignored
 	This is %% multiline
 		comment ignored %% a string!
@@ -164,37 +164,37 @@ let with_instring_comments: str = "
 ```
 
 #### String Templates
-```cp
-let template: str = """hello world""";
+```cpl
+val template: str = """hello world""";
 
-let with_line_feed: str = """line feed is
+val with_line_feed: str = """line feed is
 preserved""";
 
-let no_line_continutation: str = """backslash and line feed are\
+val no_line_continutation: str = """backslash and line feed are\
 both preserved""";
 
-let no_escapes: str = """
+val no_escapes: str = """
 	- \s \t \n \r do not escape
 	- \' \% \\    do not escape
 	- \u{2764}    does not escape
 """;
 
-let no_comments: str = """
+val no_comments: str = """
 	% in-string line comments are *not* ignored!
 	%% in-string multiline comments
 		are *not* ignored! %%
 """;
 
-let h: str = "Hello";
-let w: str = "world";
-let var interpolation: str =
+val h: str = "Hello";
+val w: str = "world";
+val mut interpolation: str =
 	"""{{ h }}, {{ w }}!"""; % "Hello, world!"
 set interpolation =
 	"""7 * 3 * 2 is {{ 7 * 3 * 2 }}"""; % "7 * 3 * 2 is 42"
 set interpolation =
 	"""empty {{}} interpolation"""; % "empty  interpolation"
 
-let var interp_comment: str = """
+val mut interp_comment: str = """
 	This is {{ %% multiline comment ignored %% }} string content!
 """;
 set interp_comment = """
@@ -205,8 +205,8 @@ set interp_comment = """
 
 
 ### Object
-```cp
-let var some_reference_object: Object = List.<null>((null,));
+```cpl
+val mut some_reference_object: Object = List.<null>((null,));
 set some_reference_object = List.<sym>((@forty_two,));
 set some_reference_object = List.<bool>((true,));
 set some_reference_object = List.<nat>((+42,));
@@ -217,8 +217,8 @@ set some_reference_object = List.<str>(("forty-two",));
 
 
 ### Anything
-```cp
-let var some_value: anything = null;
+```cpl
+val mut some_value: anything = null;
 set some_value = @forty_two;
 set some_value = true;
 set some_value = +42;
@@ -235,7 +235,7 @@ set some_value = some_reference_object;
 
 
 ### Type Operators
-```cp
+```cpl
 type MaybeOf       = T?; % Maybe.<T>     % (FUTURE)
 type ResultOf      = T!; % Result.<T>    % (FUTURE)
 type GeneratorOf   = T*; % Generator.<T> % (FUTURE)
@@ -249,25 +249,30 @@ type MutableOf = mut T; % allows mutations, state changes
 
 
 ### Unary Operators
-```cp
-let is_falsy: bool = !a; % `true` iff `a` is `null`, `false`, or an instance of `Exception` or `None` or `Fail`
-let is_empty: bool = ?a; % `true` iff `a` is falsy, a zero, or an empty string/collection
+```cpl
+val is_falsy: bool = !a; % `true` iff `a` is `null`, `false`, or an instance of `Exception` or `None` or `Fail`
+val is_empty: bool = ?a; % `true` iff `a` is falsy, a zero, or an empty string/collection
 
-let affirm: int | float = +a; % the value of a numeric value, otherwise no-op
-let negate: int | float = -a; % negates a numeric value only
+val affirm: int | float = +a; % the value of a numeric value, otherwise no-op
+val negate: int | float = -a; % negates a numeric value only
 
-let convert_to_nat:   nat   = nat   any_numeric_value; % (FUTURE)
-let convert_to_int:   int   = int   any_numeric_value;
-let convert_to_float: float = float any_numeric_value;
-let convert_to_dec:   dec   = dec   any_numeric_value; % (FUTURE)
+val convert_to_int:   int   = int   any_numeric_value;
+val convert_to_nat:   nat   = nat   any_numeric_value;
+val convert_to_float: float = float any_numeric_value;
+val convert_to_dec:   dec   = dec   any_numeric_value; % (FUTURE)
 
-let 'await': anything = a~~; % (FUTURE)
-let next:    anything = a++; % (FUTURE)
+val check_if_exists: bool = isset optional_variable; % (FUTURE)
+val check_if_exists: bool = !isset optional_variable; % (FUTURE)
+val check_if_set:    bool = isset obj?.optional_prop; % (FUTURE)
+val check_if_set:    bool = !isset obj?.optional_prop; % (FUTURE)
+
+val 'await': anything = a~~; % (FUTURE)
+val next:    anything = a++; % (FUTURE)
 ```
 
 
 ### Claims and Casts (FUTURE)
-```cp
+```cpl
 interface nominal Cat extends Animal {
 	name: str;
 	meow(): void;
@@ -276,12 +281,12 @@ type MockCat = (name: str, meow: () => void);
 
 claim my_cat: Cat;
 
-let type_claim_only: MockCat | str = my_cat as <MockCat | str>;
+val type_claim_only: MockCat | str = my_cat as <MockCat | str>;
 
-let upcast:         Animal       = my_cat as Animal;
-let throws:         nothing      = my_cat as Dog; %> Error
-let cast_to_maybe:  Maybe.<Dog>  = my_cat as? Dog;
-let cast_to_result: Result.<Dog> = my_cat as! Dog;
+val upcast:         Animal       = my_cat as Animal;
+val throws:         nothing      = my_cat as Dog; %> Error
+val cast_to_maybe:  Maybe.<Dog>  = my_cat as? Dog;
+val cast_to_result: Result.<Dog> = my_cat as! Dog;
 
 cast_to_maybe  == None.<Dog>(); %== true
 cast_to_result == Fail.<Dog>(); %== true
@@ -289,20 +294,20 @@ cast_to_result == Fail.<Dog>(); %== true
 (my_cat as? Animal) is Some; %== true
 (my_cat as! Animal) is Ok;   %== true
 
-let unwrap_maybe:  int = Some.<int>(42)~?;
-let unwrap_maybe:  int = None.<int>()~?; %> Error
-let unwrap_result: int = Ok.<int>(42)~!;
-let unwrap_result: int = Fail.<int>()~!; %> Error
+val unwrap_maybe:  int = Some.<int>(42)~?;
+val unwrap_maybe:  int = None.<int>()~?; %> Error
+val unwrap_result: int = Ok.<int>(42)~!;
+val unwrap_result: int = Fail.<int>()~!; %> Error
 ```
 
 
 ### Binary Arithmetic
-```cp
-let addition:       nat | int | float | dec = a + b;
-let subtraction:    nat | int | float | dec = a - b;
-let multiplication: nat | int | float | dec = a * b;
-let division:       nat | int | float | dec = a / b;
-let expenontiation: nat | int | float | dec = a ^ b;
+```cpl
+val addition:       nat | int | float | dec = a + b;
+val subtraction:    nat | int | float | dec = a - b;
+val multiplication: nat | int | float | dec = a * b;
+val division:       nat | int | float | dec = a / b;
+val expenontiation: nat | int | float | dec = a ^ b;
 
 3   / 2 == 1;
 3.0 / 2; % error
@@ -327,26 +332,26 @@ a ^ b ^ c == a ^ (b ^ c);
 
 
 ### Binary Comparative
-```cp
-let less_than:     bool = a < b;
-let less_or_equal: bool = a <= b;
-let not_less:      bool = a !< b;
+```cpl
+val less_than:     bool = a < b;
+val less_or_equal: bool = a <= b;
+val not_less:      bool = a !< b;
 
-let greater_than:     bool = a > b;
-let greater_or_equal: bool = a >= b;
-let not_greater:      bool = a !> b;
+val greater_than:     bool = a > b;
+val greater_or_equal: bool = a >= b;
+val not_greater:      bool = a !> b;
 
-let instanceof:    bool = a is b;   % (FUTURE)
-let notinstanceof: bool = a isnt b; % (FUTURE)
+val instanceof:    bool = a is b;   % (FUTURE)
+val notinstanceof: bool = a !is b; % (FUTURE)
 ```
 
 
 ### Binary Equality
-```cp
-let identity:    bool = a === b;
-let nonidentity: bool = a !== b;
-let equality:    bool = a == b;
-let inequality:  bool = a != b;
+```cpl
+val identity:    bool = a === b;
+val nonidentity: bool = a !== b;
+val equality:    bool = a == b;
+val inequality:  bool = a != b;
 
 0    === -0;
 0    ==  -0;
@@ -362,30 +367,30 @@ let inequality:  bool = a != b;
 
 
 ### Binary Logical
-```cp
-let and:  obj  = a && b; % short-circuits
-let nand: bool = a !& b;
-let or:   obj  = a || b; % short-circuits
-let nor:  bool = a !| b;
+```cpl
+val and:  obj  = a && b; % short-circuits
+val nand: bool = a !& b;
+val or:   obj  = a || b; % short-circuits
+val nor:  bool = a !| b;
 ```
 
 
 ### Binary Pipe (FUTURE)
-```cp
-let pipe:   bool = a |> b; % `b.(a)`, but evaluates `a` before `b`
-let 'then': bool = a ~> b;
+```cpl
+val pipe:   bool = a |> b; % `b.(a)`, but evaluates `a` before `b`
+val 'then': bool = a ~> b;
 ```
 
 
 ### Conditional Expression
-```cp
-let conditional: obj = if a then b else c; % short-circuits
+```cpl
+val conditional: obj = if a then b else c; % short-circuits
 ```
 
 
 ### Augmentation for Variable Reassignment (FUTURE)
-```cp
-let x: int = 42;
+```cpl
+val x: int = 42;
 
 set x  += expr; % x = x +  (expr)
 set x  -= expr; % x = x -  (expr)
@@ -402,11 +407,11 @@ set x ||= expr; % x = x || (expr) % short-circuits
 
 
 ### Tuples
-```cp
-let tuple: (int, float, str) = (3, 4.0, "five");
-let a: int   = tuple.0; % 3
-let b: float = tuple.1; % 4.0
-let c: str   = tuple.2; % "five"
+```cpl
+val tuple: (int, float, str) = (3, 4.0, "five");
+val a: int   = tuple.0; % 3
+val b: float = tuple.1; % 4.0
+val c: str   = tuple.2; % "five"
 
 tuple.-3 == tuple.0;
 tuple.-2 == tuple.1;
@@ -418,13 +423,13 @@ tuple.-4; % TypeError
 tuple ==  tuple;
 tuple === tuple;
 
-let tuple_with_one_entry_must_have_comma: (int,) = (42,);
+val tuple_with_one_entry_must_have_comma: (int,) = (42,);
 ```
 
 
 ### Records
-```cp
-let record: (
+```cpl
+val record: (
 	alpha:   int,
 	bravo:   float,
 	charlie: str,
@@ -433,9 +438,9 @@ let record: (
 	bravo=   4.0,
 	charlie= "five",
 );
-let a: int   = record.alpha;   % 3
-let b: float = record.bravo;   % 4.0
-let c: str   = record.charlie; % "five"
+val a: int   = record.alpha;   % 3
+val b: float = record.bravo;   % 4.0
+val c: str   = record.charlie; % "five"
 record.charles; % TypeError
 
 (a= 3, b= 4.0, c= "five") ==  (b= 4.0, a= 3, c= "five"); % equal by component
@@ -443,14 +448,14 @@ record.charles; % TypeError
 record ==  record;
 record === record;
 
-let delta: int = 16;
-let record1: (delta: int) = (delta= 32);
-let record2: (delta: int) = (delta= delta); % outer `delta`
+val delta: int = 16;
+val record1: (delta: int) = (delta= 32);
+val record2: (delta: int) = (delta= delta); % outer `delta`
 delta   == 16;
 record1 == (delta= 32);
 record2 == (delta= 16);
 
-let record: (
+val record: (
 	dupe_key: bool,
 	dupe_key: true | false, %> Error
 ) = (
@@ -458,13 +463,13 @@ let record: (
 	dupe_key= false, %> Error
 );
 
-let override_count: (count: int) = (count= 2);
+val override_count: (count: int) = (count= 2);
 override_count.count == 2; % not size
 ```
 
 #### Punning for Record Properties (FUTURE)
-```cp
-let x: int = 42;
+```cpl
+val x: int = 42;
 
 (
 	y= 43,
@@ -474,13 +479,13 @@ let x: int = 42;
 
 
 ### Lists
-```cp
-let list_constructor: List.<int | float | str> = List.<int | float | str>((3, 4.0, "five"));
-let list:             [int | float | str]      = [3, 4.0, "five"];
+```cpl
+val list_constructor: List.<int | float | str> = List.<int | float | str>((3, 4.0, "five"));
+val list:             [int | float | str]      = [3, 4.0, "five"];
 
-let a: int | float | str = list.[0]; % 3
-let b: int | float | str = list.[1]; % 4.0
-let c: int | float | str = list.[2]; % "five"
+val a: int | float | str = list.[0]; % 3
+val b: int | float | str = list.[1]; % 4.0
+val c: int | float | str = list.[2]; % "five"
 list.count == 3; % size
 
 [3, 4.0, "five"] ==  [3, 4.0, "five"]; % equal by component
@@ -491,21 +496,21 @@ list === list; % a pointer is always referentially identical to itself
 
 
 ### Dicts
-```cp
-let dict_constructor: Dict.<int | float | str> = Dict.<int | float | str>((
+```cpl
+val dict_constructor: Dict.<int | float | str> = Dict.<int | float | str>((
 	alpha=   3,
 	bravo=   4.0,
 	charlie= "five",
 ));
-let dict: [: int | float | str] = [
+val dict: [: int | float | str] = [
 	alpha=   3,
 	bravo=   4.0,
 	charlie= "five",
 ];
 
-let a: int | float | str = dict.[@alpha];   % 3
-let b: int | float | str = dict.[@bravo];   % 4.0
-let c: int | float | str = dict.[@charlie]; % "five"
+val a: int | float | str = dict.[@alpha];   % 3
+val b: int | float | str = dict.[@bravo];   % 4.0
+val c: int | float | str = dict.[@charlie]; % "five"
 dict.count == 3; % size
 
 [a= 3, b= 4.0, c= "five"] ==  [a= 3, b= 4.0, c= "five"]; % equal by component
@@ -516,9 +521,9 @@ dict === dict; % a pointer is always referentially identical to itself
 
 
 ### Sets
-```cp
-let set_constructor: Set.<int | float | str> = Set.<int | float | str>((3, 4.0, "five"));
-let 'set':           {int | float | str}     = {3, 4.0, "five"};
+```cpl
+val set_constructor: Set.<int | float | str> = Set.<int | float | str>((3, 4.0, "five"));
+val 'set':           {int | float | str}     = {3, 4.0, "five"};
 
 'set'.[3];   %== true
 'set'.[4.0]; %== true
@@ -531,14 +536,14 @@ let 'set':           {int | float | str}     = {3, 4.0, "five"};
 
 
 ### Maps
-```cp
+```cpl
 
-let map_constructor: Map.<int | str, str | (str,) | (i: Map.<str, str>)> = Map.<int | str, str | (str,) | (i: Map.<str, str>)>((
+val map_constructor: Map.<int | str, str | (str,) | (i: Map.<str, str>)> = Map.<int | str, str | (str,) | (i: Map.<str, str>)>((
 	(1,     "who"),
 	("2nd", ("what",)),
 	(1 + 2, (i= Map.<str, str>((("don’t", "know"))))),
 ));
-let map: {int | str -> str | (str,) | (i: {str -> str})} = {
+val map: {int | str -> str | (str,) | (i: {str -> str})} = {
 	1     -> "who",
 	"2nd" -> ("what",),
 	1 + 2 -> (i= {"don’t" -> "know"}),
@@ -554,25 +559,35 @@ map !== map_constructor; % but not referentially identical
 ```
 
 
+### Objects (FUTURE)
+```cpl
+claim obj: interface {
+	prop: bool;
+};
+set obj.prop = true;
+delete obj.prop;
+```
+
+
 
 ## Algebraic Data Types (FUTURE)
 
 
 ### Maybe
-```cp
-let var x: Maybe.<int> = Some.<int>(42);
-let shorthand_x: int? = x; % `Maybe.<int>`
-let y: Maybe.<int> = x.then.(\(value) => value + 1);
+```cpl
+val mut x: Maybe.<int> = Some.<int>(42);
+val shorthand_x: int? = x; % `Maybe.<int>`
+val y: Maybe.<int> = x.then.(\(value) => value + 1);
 y == Some.<int>(43); %== true
 !!y;                 %== true
 
 set x = None.<int>();
-let z: Maybe.<int> = x.then.(\(value) => value + 1);
+val z: Maybe.<int> = x.then.(\(value) => value + 1);
 z == None.<int>(); %== true
 z === x;           %== false
 !!z;               %== false
 
-let var cat: Maybe.<Cat> = Some.<Cat>(Cat.("Sprinkles"));
+val mut cat: Maybe.<Cat> = Some.<Cat>(Cat.("Sprinkles"));
 cat.name;  %> Error
 cat?.name; %== "Sprinkles"
 
@@ -582,20 +597,20 @@ cat?.name == None.<str>(); %== true
 
 
 ### Result
-```cp
-let var x: Result.<int> = Ok.<int>(42);
-let shorthand_x: int! = x; % `Result.<int>`
-let y: Result.<int> = x.then.(\(value) => value + 1);
+```cpl
+val mut x: Result.<int> = Ok.<int>(42);
+val shorthand_x: int! = x; % `Result.<int>`
+val y: Result.<int> = x.then.(\(value) => value + 1);
 y == Ok.<int>(43); %== true
 !!y;               %== true
 
 set x = Fail.<int>("err!");
-let z: Result.<int> = x.then.(\(value) => value + 1);
+val z: Result.<int> = x.then.(\(value) => value + 1);
 z == Fail.<int>("err!"); %== true
 z === x;                 %== false
 !!z;                     %== false
 
-let var cat: Result.<Cat> = Ok.<Cat>(Cat.("Sprinkles"));
+val mut cat: Result.<Cat> = Ok.<Cat>(Cat.("Sprinkles"));
 cat.name;  %> Error
 cat!.name; %== "Sprinkles"
 
@@ -605,12 +620,12 @@ cat!.name == Fail.<str>("err!"); %== true
 
 
 ### Mutable Types
-```cp
-let list: mut [int | float | str] = [3, 4.0, "five"];
+```cpl
+val list: mut [int | float | str] = [3, 4.0, "five"];
 set list.[0] = "three";
 list == ["three", 4.0, "five"];
 
-let dict: mut [: int | float | str] = [
+val dict: mut [: int | float | str] = [
 	alpha=   3,
 	bravo=   4.0,
 	charlie= "five",
@@ -625,11 +640,11 @@ dict == [
 
 
 ### Optional Entries
-```cp
-let tuple: (int, float, ?:str) = (3, 4.0);
-let nullish_string: str | null = tuple.2;
+```cpl
+val tuple: (int, float, ?:str) = (3, 4.0);
+val nullish_string: str | null = tuple.2;
 
-let record: (
+val record: (
 	alpha?:  int,
 	bravo:   float,
 	charlie: str,
@@ -637,16 +652,16 @@ let record: (
 	bravo=   4.0,
 	charlie= "five",
 );
-let nullish_int: int | null = record.alpha;
+val nullish_int: int | null = record.alpha;
 ```
 
 
 
-## Blocks (FUTURE)
+## Blocks
 
 
 ### Conditional Statements
-```cp
+```cpl
 if expression then {
 	run_if_true;
 } else {
@@ -672,7 +687,7 @@ unless expression then {
 
 
 ### While Loops
-```cp
+```cpl
 while expression do {
 	repeat_as_long_as_true;
 	if loop_should_end then {
@@ -704,25 +719,8 @@ do {
 
 
 ### For Loops
-```cp
-for index from start to end by incr do {
-	"run while `index` is >= `start` and < `end`,
-	increasing `index` by `incr` each iteration,
-	and re-evaluating `end` each time.";
-};
-
-for index from start to end do {
-	"run while `index` is >= `start` and < `end`,
-	incrementing `index` by 1 each iteration,
-	and re-evaluating `end` each time.";
-};
-
-for index in 1..10 do {
-	"run while `index` is >= 1 and < 10,
-	incrementing `index` by 1 each iteration.";
-};
-
-for item: T of iterable do {
+```cpl
+for item: T in iterable do {
 	"run for each item in the iterable…
 	could be a tuple, list, set, or generator.";
 };
@@ -730,11 +728,11 @@ for item: T of iterable do {
 
 
 ### Block Expressions
-```cp
-let var counter: int = 0;
+```cpl
+val mut counter: int = 0;
 
-let expr: str = {
-	let message: str = "value";
+val expr: str = {
+	val message: str = "value";
 	set counter += 1;
 	message;
 };
@@ -745,34 +743,34 @@ expr == "value";
 
 
 ## Functions (FUTURE)
-```cp
-function my_function(x: int, y: float, z: str): bool {
+```cpl
+func my_function(x: int, y: float, z: str): bool {
 	return true;
 }
-function func_implicit_return(x: int, y: float, z: str): bool
+func func_implicit_return(x: int, y: float, z: str): bool
 	=> true;
 
-let result:     bool = my_function.(42, 4.2, "0.42");
-let call_named: bool = my_function.(42, z= "0.42", y= 4.2);
+val result:     bool = my_function.(42, 4.2, "0.42");
+val call_named: bool = my_function.(42, z= "0.42", y= 4.2);
 
-function return_void(): void {
+func return_void(): void {
 	print.("void function returns, but returns no value.");
 	return;
 }
-let cannot_assign_void_function_call: void     = return_void.(); %> Error
-let cannot_assign_void_function_call: anything = return_void.(); %> Error
+val cannot_assign_void_function_call: void     = return_void.(); %> Error
+val cannot_assign_void_function_call: anything = return_void.(); %> Error
 
-function throws(): nothing {
+func throws(): nothing {
 	throw Error.("function doesn’t even return at all.");
 }
 
-function overloaded(x: int): void {
+func overloaded(x: int): void {
 	return print.("overload 1");
 }
-function overloaded(y: int): void {
+func overloaded(y: int): void {
 	return print.("overload 2");
 }
-function overloaded(z: str): void {
+func overloaded(z: str): void {
 	return print.("overload 3");
 }
 overloaded.(0);    %> "overload 1"
@@ -780,28 +778,28 @@ overloaded.(x= 1); %> "overload 1"
 overloaded.(y= 1); %> "overload 2"
 overloaded.("10"); %> "overload 3"
 
-let my_lambda: \(int, float, str) => bool = \(x, y, z) { return true; };
-let lambda_implicit_return: \(int, float, str) => bool = \(x, y, z) => true;
+val my_lambda: \(int, float, str) => bool = \(x, y, z) { return true; };
+val lambda_implicit_return: \(int, float, str) => bool = \(x, y, z) => true;
 
-function higher_order_function(fn: \() => bool): void {
+func higher_order_function(fn: \() => bool): void {
 	fn; % lambdas can be referenced uncalled
-	let b: bool = fn.();
+	val b: bool = fn.();
 }
-let higher_order_lambda: \(\() => bool) => void = higher_order_function; %> Error: uncalled named function
+val higher_order_lambda: \(\() => bool) => void = higher_order_function; %> Error: uncalled named function
 ```
 
 
 ### Named Parameters & Arguments
-```cp
-function named_params(x: int, y: float, z: str): bool { return true; }
+```cpl
+func named_params(x: int, y: float, z: str): bool { return true; }
 named_params.(x= 42, y= 4.2, z= "0.42"); % valid
 named_params.(42, 4.2, "0.42");          % also valid
 
-let lambda_named_params: \(x: int, y: float, z: str) => bool = \(x, y, z) { return true; };
+val lambda_named_params: \(x: int, y: float, z: str) => bool = \(x, y, z) { return true; };
 lambda_named_params.(x= 42, y= 4.2, z= "0.42"); % valid
 lambda_named_params.(42, 4.2, "0.42");          % also valid
 
-function named_aliases(x= a: int, y= b: float, z= c: str): bool {
+func named_aliases(x= a: int, y= b: float, z= c: str): bool {
 	x; y; z; %> ReferenceErrors
 	a; b; c; % valid
 	return true;
@@ -809,7 +807,7 @@ function named_aliases(x= a: int, y= b: float, z= c: str): bool {
 named_aliases.(x= 42, y= 4.2, z= "0.42"); % valid
 named_aliases.(a= 42, b= 4.2, c= "0.42"); % invalid!
 
-let lambda_named_aliases: \(x: int, y: float, z: str) => bool = \(x= a, y= b, z= c) {
+val lambda_named_aliases: \(x: int, y: float, z: str) => bool = \(x= a, y= b, z= c) {
 	x; y; z; %> ReferenceErrors
 	a; b; c; % valid
 	return true;
@@ -817,15 +815,15 @@ let lambda_named_aliases: \(x: int, y: float, z: str) => bool = \(x= a, y= b, z=
 lambda_named_aliases.(x= 42, y= 4.2, z= "0.42"); % valid
 lambda_named_aliases.(a= 42, b= 4.2, c= "0.42"); % invalid!
 
-let lambda_unnamed: \(int, float, str) => bool = \(x, y, z) { return true; };
+val lambda_unnamed: \(int, float, str) => bool = \(x, y, z) { return true; };
 lambda_unnamed.(42, 4.2, "0.42");          % valid
 lambda_unnamed.(x= 42, y= 4.2, z= "0.42"); % invalid!
 ```
 
 
-### Punning for Funcion Calls
-```cp
-let x: int = 42;
+### Punning for Function Calls
+```cpl
+val x: int = 42;
 
 f.(
 	44,
@@ -836,8 +834,8 @@ f.(
 
 
 ### Optional Parameters
-```cp
-function myFunction(
+```cpl
+func myFunction(
 	required: int,
 	optional1: int = default1,
 	optional2: int = default2,
@@ -861,20 +859,20 @@ myFunction.(a, b, optional3= d, optional2= c); % `myFunction.(a, b, c, d)`, but 
 
 
 ### Async Calls
-```cp
-function my_function(x: int, y: float, z: str): bool {
+```cpl
+func my_function(x: int, y: float, z: str): bool {
 	return true;
 }
 
-let promise: Promise.<bool> = my_function...(42, 4.2, "0.42");
+val promise: Promise.<bool> = my_function...(42, 4.2, "0.42");
 
-let promise_shorthand: bool^ = promise; %: Promise.<bool>
+val promise_shorthand: bool^ = promise; %: Promise.<bool>
 
 promise != true;
-let awaited: bool = promise~~;
+val awaited: bool = promise~~;
 awaited == true;
 
-let call_and_await: bool = my_function...(42, 4.2, "0.42")~~;
+val call_and_await: bool = my_function...(42, 4.2, "0.42")~~;
 call_and_await == true;
 
 many.function~~.calls.().and...()~~.awaits.may~~.be...().chained.()~~;
@@ -883,7 +881,7 @@ many.function~~.calls.().and...()~~.awaits.may~~.be...().chained.()~~;
 
 
 ## Type Functions (FUTURE)
-```cp
+```cpl
 typefunc Box<T> => (value: T);
 type S = Box.<int>;
 type R = Box.<T= int>;
@@ -896,12 +894,12 @@ type V = Or.<B= float, A= int>; %: int | float
 
 
 ## Generators (FUTURE)
-```cp
-let generator: Generator.<str> = Generator.<str>(\('yield', 'return') {
-	let xx: int = 42 + 2;
+```cpl
+val generator: Generator.<str> = Generator.<str>(\('yield', 'return') {
+	val xx: int = 42 + 2;
 	'yield'.("""{{ xx }}""");
 
-	let yy: float = 4.2 * 2.0;
+	val yy: float = 4.2 * 2.0;
 	'yield'.("""{{ yy }}""");
 
 	'yield'.("""{{ "hello" }}{{ "hello" }}""");
@@ -909,18 +907,18 @@ let generator: Generator.<str> = Generator.<str>(\('yield', 'return') {
 	'return'.();
 });
 
-let generator_shorthand: str* = generator; %: Generator.<str>
+val generator_shorthand: str* = generator; %: Generator.<str>
 
-let xxx: (str?, bool) = (generator++, generator.done);
+val xxx: (str?, bool) = (generator++, generator.done);
 xxx == (Some.<str>("44"), false);
 
-let yyy: (str?, bool) = (generator++, generator.done);
+val yyy: (str?, bool) = (generator++, generator.done);
 yyy == (Some.<str>("8.4"), false);
 
-let zzz: (str?, bool) = (generator++, generator.done);
+val zzz: (str?, bool) = (generator++, generator.done);
 zzz == (Some.<str>("hellohello"), false);
 
-let last: (str?, bool) = (generator++, generator.done);
+val last: (str?, bool) = (generator++, generator.done);
 last == (None.<str>(), true);
 
 many.function++.calls.().and.()++.nexts.may++.be.().chained.()++;
