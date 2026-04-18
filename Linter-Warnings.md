@@ -10,14 +10,14 @@ which could potentially lead to logic errors, strange/unexpected behavior, or po
 # State Safety
 
 
-## "Unfixed variable/parameter ___ is never reassigned."
+## "Writable variable/parameter ___ is never reassigned."
 
 ### Details
-Variables declared with `var` are intended to be reassigned.
-Since this variable is never reassigned, the `var` modifier leaves its state more vulnerable than necessary.
+Variables declared with `mut` are intended to be reassigned.
+Since this variable is never reassigned, the `mut` modifier leaves its state more vulnerable than necessary.
 
 ### Suggestion
-Remove variable modifier `var`.
+Remove variable modifier `mut`.
 
 
 ## "Variable/Parameter ___ of mutable type is never mutated before its lifecycle ends."
@@ -27,9 +27,9 @@ Mutable types can be modified, i.e. their properties can change.
 Since this variable is never modified over the duration of its lifecycle,
 the `mut` type operator leaves its state more vulnerable than necessary.
 
-In the case of variable/parameter destructuring, the `mut` operator should never be used,
+In the case of variable/parameter destructuring, the `mut` type operator should never be used,
 since the destructured object is not assigned to a single variable.
-If needing to reassign a destructured variable, use the `var` modifier.
+If needing to reassign a destructured variable, use the `mut` modifier on the variable itself (making it writable).
 
 ### Suggestion
 Remove type operator `mut`.
@@ -93,7 +93,7 @@ nor does it access any protected or private members of an instance,
 it is needessly added to the inheritance chain.
 
 ### Suggestion
-Make this method a `static` method or declare it as a function outside the class.
+Make this method a static method or declare it as a function outside the class.
 
 
 
@@ -113,28 +113,29 @@ Thus the runtime will instead *reuse* the outer function’s frame if the inner 
 
 When a function body contains as its a last statement a function call that returns the same type as the outer function,
 it doesn’t utilize tail calls unless that last statement is in “tail position” (directly returned).
-For `void` functions, this is a common oversight since developers don’t usually think to directly return `void`.
+For void functions, this is a common oversight since developers are usually quick to grab an empty `return;` statement.
 
 Example:
-```cp
-function say_a(): void => print.("A");
-function say_b(): void => print.("B");
-function say_c(): void => print.("C");
+```cpl
+func say_a(): void => print("A");
+func say_b(): void => print("B");
+func say_c(): void => print("C");
 
-function say_abc(): void {
-	say_a.();
-	say_b.();
-	say_c.(); % Warning: not in tail position; uses a separate stack frame
+func say_abc(): void {
+	say_a();
+	say_b();
+	say_c(); % Warning: not in tail position; uses a separate stack frame
+	return;
 }
-function say_abc_with_tail(): void {
-	say_a.();
-	say_b.();
-	return say_c.(); % is in tail position; reuses the stack frame of `say_abc_with_tail`
+func say_abc_with_tail(): void {
+	say_a();
+	say_b();
+	return say_c(); % is in tail position; reuses the stack frame of `say_abc_with_tail`
 }
 ```
 
 ### Suggestion
-Return the last statement.
+Return the last expression-statement.
 
 
 ## "The await operator is used in this loop."
@@ -147,8 +148,8 @@ before proceeding to the next iteration. This isn’t optimal, because there cou
 that don’t depend on each other that are blocked from proceeding.
 
 The code can probably be refactored to use asynchronous operations,
-which will result in just one promise that takes care of all of the iterations concurrently.
+which will result in just one Future that takes care of all of the iterations concurrently.
 
 ### Suggestion
-Refactor the loop into a `for-await-of` loop, or use a `.forEach.()` or `.forEvery.()` method call
+Refactor the loop into a `for-await-of` loop, or use a `.forEach()` or `.forEvery()` method call
 and provide a callback function (which itself may contain awaits) as the argument.
