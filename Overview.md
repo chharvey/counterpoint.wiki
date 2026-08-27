@@ -31,9 +31,11 @@ set reassignable = other_expr;
 val 'váriåblė nāmė': TypeExpr = expr;
 
 val optional_variable?: TypeExpr;
-optional_variable == null; %== true
+optional_variable is None; %== true
 set optional_variable = expr;
+optional_variable is Some; %== true
 set optional_variable = null; %> Error
+delete optional_variable; % ok
 ```
 
 
@@ -50,10 +52,10 @@ type 'Typė Nāmė' = TypeExpr;
 
 ### Nothing
 ```cpl
-functionThrows.(); % never completes execution; throws an error
+functionThrows(); % never completes execution; throws an error
 
 val n: nothing = {
-	throw Exception.("n is never assigned");
+	throw Exception("n is never assigned");
 };
 ```
 
@@ -80,21 +82,6 @@ val c: @'quóted-sym!' = @'quóted-sym!';
 ```
 
 
-### Natural (FUTURE)
-```cpl
-val mut n: nat = +42;
-set n = +42_000;
-set n = +-42; %> TypeError
-
-val bin:  nat = +\b10_1010;
-val quad: nat = +\q222;
-val sex:  nat = +\s110;
-val oct:  nat = +\o52;
-val hex:  nat = +\x2a;
-val htd:  nat = +\z16; % hexatridecimal (base 36)
-```
-
-
 ### Integer
 ```cpl
 val mut i: int = 42;
@@ -107,6 +94,21 @@ val sex:  int = \s110;
 val oct:  int = \o52;
 val hex:  int = \x2a;
 val htd:  int = \z16; % hexatridecimal (base 36)
+```
+
+
+### Natural
+```cpl
+val mut n: nat = +42;
+set n = +42_000;
+set n = +-42; %> TypeError
+
+val bin:  nat = +\b10_1010;
+val quad: nat = +\q222;
+val sex:  nat = +\s110;
+val oct:  nat = +\o52;
+val hex:  nat = +\x2a;
+val htd:  nat = +\z16; % hexatridecimal (base 36)
 ```
 
 
@@ -161,6 +163,7 @@ val with_instring_comments: str = "
 		comment ignored %% a string!
 	Use \% to escape a percent sign.
 ";
+with_instring_comments == "\n\tThis is a string! \n\tThis is  a string!\n\tUse \% to escape a percent sign.\n";
 ```
 
 #### String Templates
@@ -206,13 +209,17 @@ set interp_comment = """
 
 ### Object
 ```cpl
-val mut some_reference_object: Object = List.<null>((null,));
-set some_reference_object = List.<sym>((@forty_two,));
-set some_reference_object = List.<bool>((true,));
-set some_reference_object = List.<nat>((+42,));
-set some_reference_object = List.<int>((42,));
-set some_reference_object = List.<float>((4.2e+1,));
-set some_reference_object = List.<str>(("forty-two",));
+val mut some_reference_object: Object = List[null]((null,));
+set some_reference_object = List[sym]((@forty_two,));
+set some_reference_object = List[bool]((true,));
+set some_reference_object = List[int]((42,));
+set some_reference_object = List[nat]((+42,));
+set some_reference_object = List[float]((4.2e+1,));
+set some_reference_object = List[str](("forty-two",));
+
+set some_reference_object = Dict[int](((@key, 42),));
+set some_reference_object = Set[int]((42,));
+set some_reference_object = Map[int](((41, 42),));
 ```
 
 
@@ -236,13 +243,14 @@ set some_value = some_reference_object;
 
 ### Type Operators
 ```cpl
-type MaybeOf       = T?; % Maybe.<T>     % (FUTURE)
-type ResultOf      = T!; % Result.<T>    % (FUTURE)
-type GeneratorOf   = T*; % Generator.<T> % (FUTURE)
-type PromiseOf     = T^; % Promise.<T>   % (FUTURE)
+type MaybeOf     = T?;       % Maybe[T]
+type ResultOf    = T!;       % Result[T]       % (FUTURE)
+type ResultOf    = T!(Excp); % Result[T, Excp] % (FUTURE)
+type GeneratorOf = T*;       % Generator[T]    % (FUTURE)
+type FutureOf    = T^;       % Future[T]       % (FUTURE)
 
-type Intersection       = A & B;
-type Union              = A | B;
+type Intersection = A & B;
+type Union        = A | B;
 
 type MutableOf = mut T; % allows mutations, state changes
 ```
@@ -256,18 +264,10 @@ val is_empty: bool = ?a; % `true` iff `a` is falsy, a zero, or an empty string/c
 val affirm: int | float = +a; % the value of a numeric value, otherwise no-op
 val negate: int | float = -a; % negates a numeric value only
 
-val convert_to_int:   int   = int   any_numeric_value;
-val convert_to_nat:   nat   = nat   any_numeric_value;
-val convert_to_float: float = float any_numeric_value;
-val convert_to_dec:   dec   = dec   any_numeric_value; % (FUTURE)
-
-val check_if_exists: bool = isset optional_variable; % (FUTURE)
-val check_if_exists: bool = !isset optional_variable; % (FUTURE)
-val check_if_set:    bool = isset obj?.optional_prop; % (FUTURE)
-val check_if_set:    bool = !isset obj?.optional_prop; % (FUTURE)
-
-val 'await': anything = a~~; % (FUTURE)
-val next:    anything = a++; % (FUTURE)
+val unwrap_maybe:  T = maybe_t~?;
+val unwrap_result: T = result_t~!;
+val 'await':       T = future_t~~;    % (FUTURE)
+val next:          T = generator_t++; % (FUTURE)
 ```
 
 
@@ -281,23 +281,23 @@ type MockCat = (name: str, meow: () => void);
 
 claim my_cat: Cat;
 
-val type_claim_only: MockCat | str = my_cat as <MockCat | str>;
+val type_claim_only: MockCat | str = my_cat as :MockCat | str:;
 
-val upcast:         Animal       = my_cat as Animal;
-val throws:         nothing      = my_cat as Dog; %> Error
-val cast_to_maybe:  Maybe.<Dog>  = my_cat as? Dog;
-val cast_to_result: Result.<Dog> = my_cat as! Dog;
+val upcast:         Animal      = my_cat as Animal;
+val throws:         nothing     = my_cat as Dog; %> Error
+val cast_to_maybe:  Maybe[Dog]  = my_cat as? Dog;
+val cast_to_result: Result[Dog] = my_cat as! Dog;
 
-cast_to_maybe  == None.<Dog>(); %== true
-cast_to_result == Fail.<Dog>(); %== true
+cast_to_maybe  == None[Dog](); %== true
+cast_to_result == Fail[Dog](); %== true
 
 (my_cat as? Animal) is Some; %== true
 (my_cat as! Animal) is Ok;   %== true
 
-val unwrap_maybe:  int = Some.<int>(42)~?;
-val unwrap_maybe:  int = None.<int>()~?; %> Error
-val unwrap_result: int = Ok.<int>(42)~!;
-val unwrap_result: int = Fail.<int>()~!; %> Error
+val unwrap_maybe:  int = Some[int](42)~?;
+val unwrap_maybe:  int = None[int]()~?; %> Error
+val unwrap_result: int = Ok[int](42)~!;
+val unwrap_result: int = Fail[int]()~!; %> Error
 ```
 
 
@@ -377,14 +377,24 @@ val nor:  bool = a !| b;
 
 ### Binary Pipe (FUTURE)
 ```cpl
-val pipe:   bool = a |> b; % `b.(a)`, but evaluates `a` before `b`
+val pipe:   bool = a |> b; % `b(a)`, but evaluates `a` before `b`
 val 'then': bool = a ~> b;
+```
+
+
+### Switch Expression
+```cpl
+val switch: anything = switch operand % short-circuits
+	case option1           -> outcome_a
+	case option2 | option3 -> outcome_b
+	case option4 | option5 -> outcome_c
+default outcome_d;
 ```
 
 
 ### Conditional Expression
 ```cpl
-val conditional: obj = if a then b else c; % short-circuits
+val conditional: anything = if a then b else c; % short-circuits
 ```
 
 
@@ -412,11 +422,7 @@ val tuple: (int, float, str) = (3, 4.0, "five");
 val a: int   = tuple.0; % 3
 val b: float = tuple.1; % 4.0
 val c: str   = tuple.2; % "five"
-
-tuple.-3 == tuple.0;
-tuple.-2 == tuple.1;
-tuple.3;  % TypeError
-tuple.-4; % TypeError
+tuple.3; %>TypeError
 
 (3, 4.0, "five") ==  (3, 4.0, "five"); % equal by component
 (3, 4.0, "five") === (3, 4.0, "five"); % also identical by value
@@ -441,7 +447,7 @@ val record: (
 val a: int   = record.alpha;   % 3
 val b: float = record.bravo;   % 4.0
 val c: str   = record.charlie; % "five"
-record.charles; % TypeError
+record.charles; %> TypeError
 
 (a= 3, b= 4.0, c= "five") ==  (b= 4.0, a= 3, c= "five"); % equal by component
 (a= 3, b= 4.0, c= "five") === (a= 3, c= "five", b= 4.0); % also identical by value
@@ -473,19 +479,20 @@ val x: int = 42;
 
 (
 	y= 43,
-	x$,    % x= x
+	$x,    % x= x
 );
 ```
 
 
 ### Lists
 ```cpl
-val list_constructor: List.<int | float | str> = List.<int | float | str>((3, 4.0, "five"));
-val list:             [int | float | str]      = [3, 4.0, "five"];
+val list_constructor: List[int | float | str] = List[int | float | str]((3, 4.0, "five"));
+val list:             [int | float | str]     = [3, 4.0, "five"];
 
-val a: int | float | str = list.[0]; % 3
-val b: int | float | str = list.[1]; % 4.0
-val c: int | float | str = list.[2]; % "five"
+val a: Maybe[int | float | str] = list.get(0); % Some[int | float | str](3)
+val b: Maybe[int | float | str] = list.get(1); % Some[int | float | str](4.0)
+val c: Maybe[int | float | str] = list.get(2); % Some[int | float | str]("five")
+val d: Maybe[int | float | str] = list.get(3); % None[int | float | str]()
 list.count == 3; % size
 
 [3, 4.0, "five"] ==  [3, 4.0, "five"]; % equal by component
@@ -497,7 +504,7 @@ list === list; % a pointer is always referentially identical to itself
 
 ### Dicts
 ```cpl
-val dict_constructor: Dict.<int | float | str> = Dict.<int | float | str>((
+val dict_constructor: Dict[int | float | str] = Dict[int | float | str]((
 	alpha=   3,
 	bravo=   4.0,
 	charlie= "five",
@@ -508,9 +515,10 @@ val dict: [: int | float | str] = [
 	charlie= "five",
 ];
 
-val a: int | float | str = dict.[@alpha];   % 3
-val b: int | float | str = dict.[@bravo];   % 4.0
-val c: int | float | str = dict.[@charlie]; % "five"
+val a: Maybe[int | float | str] = dict.get(@alpha);   % Some[int | float | str](3)
+val b: Maybe[int | float | str] = dict.get(@bravo);   % Some[int | float | str](4.0)
+val c: Maybe[int | float | str] = dict.get(@charlie); % Some[int | float | str]("five")
+val d: Maybe[int | float | str] = dict.get(@delta);   % None[int | float | str]()
 dict.count == 3; % size
 
 [a= 3, b= 4.0, c= "five"] ==  [a= 3, b= 4.0, c= "five"]; % equal by component
@@ -522,12 +530,12 @@ dict === dict; % a pointer is always referentially identical to itself
 
 ### Sets
 ```cpl
-val set_constructor: Set.<int | float | str> = Set.<int | float | str>((3, 4.0, "five"));
+val set_constructor: Set[int | float | str] = Set[int | float | str]((3, 4.0, "five"));
 val 'set':           {int | float | str}     = {3, 4.0, "five"};
 
-'set'.[3];   %== true
-'set'.[4.0]; %== true
-'set'.[5];   %== false
+'set'.has(3);   %== true
+'set'.has(4.0); %== true
+'set'.has(5);   %== false
 'set'.count; %== 3
 
 {3, 4.0, "five"} ==  {3, 4.0, "five"}; % equal by component
@@ -538,10 +546,10 @@ val 'set':           {int | float | str}     = {3, 4.0, "five"};
 ### Maps
 ```cpl
 
-val map_constructor: Map.<int | str, str | (str,) | (i: Map.<str, str>)> = Map.<int | str, str | (str,) | (i: Map.<str, str>)>((
+val map_constructor: Map[int | str, str | (str,) | (i: Map[str, str])] = Map[int | str, str | (str,) | (i: Map[str, str])]((
 	(1,     "who"),
 	("2nd", ("what",)),
-	(1 + 2, (i= Map.<str, str>((("don’t", "know"))))),
+	(1 + 2, (i= Map[str, str]((("don’t", "know"))))),
 ));
 val map: {int | str -> str | (str,) | (i: {str -> str})} = {
 	1     -> "who",
@@ -549,9 +557,9 @@ val map: {int | str -> str | (str,) | (i: {str -> str})} = {
 	1 + 2 -> (i= {"don’t" -> "know"}),
 };
 
-map.[1]       == "who";
-map.["2nd"].0 == "what";
-map.[3].i     == {"don’t" -> "know"};
+map.get(1)~?                            == "who";
+(map.get("2nd")~? as :(str,):).0        == "what";
+(map.get(3)~? as :(i: {str -> str}):).i == {"don’t" -> "know"};
 map.count; %== 3
 
 map ==  map_constructor; % equal by component
@@ -562,7 +570,7 @@ map !== map_constructor; % but not referentially identical
 ### Objects (FUTURE)
 ```cpl
 claim obj: interface {
-	prop: bool;
+	prop?: bool;
 };
 set obj.prop = true;
 delete obj.prop;
@@ -570,59 +578,59 @@ delete obj.prop;
 
 
 
-## Algebraic Data Types (FUTURE)
+## Algebraic Data Types
 
 
 ### Maybe
 ```cpl
-val mut x: Maybe.<int> = Some.<int>(42);
-val shorthand_x: int? = x; % `Maybe.<int>`
-val y: Maybe.<int> = x.then.(\(value) => value + 1);
-y == Some.<int>(43); %== true
-!!y;                 %== true
+val mut x: Maybe[int] = Some[int](42);
+val shorthand_x: int? = x; % `Maybe[int]`
+val y: Maybe[int] = x.then(\(value) => value + 1);
+y == Some[int](43); %== true
+!!y;                %== true
 
-set x = None.<int>();
-val z: Maybe.<int> = x.then.(\(value) => value + 1);
-z == None.<int>(); %== true
-z === x;           %== false
-!!z;               %== false
+set x = None[int]();
+val z: Maybe[int] = x.then(\(value) => value + 1);
+z == None[int](); %== true
+z === x;          %== false
+!!z;              %== false
 
-val mut cat: Maybe.<Cat> = Some.<Cat>(Cat.("Sprinkles"));
+val mut cat: Maybe[Cat] = Some[Cat](Cat("Sprinkles"));
 cat.name;  %> Error
-cat?.name; %== "Sprinkles"
+cat?.name; %== Some[str]("Sprinkles")
 
-set cat = None.<Cat>();
-cat?.name == None.<str>(); %== true
+set cat = None[Cat]();
+cat?.name == None[str](); %== true
 ```
 
 
-### Result
+### Result (FUTURE)
 ```cpl
-val mut x: Result.<int> = Ok.<int>(42);
-val shorthand_x: int! = x; % `Result.<int>`
-val y: Result.<int> = x.then.(\(value) => value + 1);
-y == Ok.<int>(43); %== true
-!!y;               %== true
+val mut x: Result[int] = Ok[int](42);
+val shorthand_x: int! = x; % `Result[int]`
+val y: Result[int] = x.then(\(value) => value + 1);
+y == Ok[int](43); %== true
+!!y;              %== true
 
-set x = Fail.<int>("err!");
-val z: Result.<int> = x.then.(\(value) => value + 1);
-z == Fail.<int>("err!"); %== true
-z === x;                 %== false
-!!z;                     %== false
+set x = Fail[int]("err!");
+val z: Result[int] = x.then(\(value) => value + 1);
+z == Fail[int]("err!"); %== true
+z === x;                %== false
+!!z;                    %== false
 
-val mut cat: Result.<Cat> = Ok.<Cat>(Cat.("Sprinkles"));
+val mut cat: Result[Cat] = Ok[Cat](Cat("Sprinkles"));
 cat.name;  %> Error
-cat!.name; %== "Sprinkles"
+cat!.name; %== Ok[str]("Sprinkles")
 
-set cat = Fail.<Cat>("err!");
-cat!.name == Fail.<str>("err!"); %== true
+set cat = Fail[Cat]("err!");
+cat!.name == Fail[str]("err!"); %== true
 ```
 
 
 ### Mutable Types
 ```cpl
 val list: mut [int | float | str] = [3, 4.0, "five"];
-set list.[0] = "three";
+list.set(0, "three");
 list == ["three", 4.0, "five"];
 
 val dict: mut [: int | float | str] = [
@@ -630,7 +638,7 @@ val dict: mut [: int | float | str] = [
 	bravo=   4.0,
 	charlie= "five",
 ];
-set dict.[@alpha] = "three";
+dict.set(@alpha, "three");
 dict == [
 	alpha=   "three",
 	bravo=   4.0,
@@ -642,7 +650,7 @@ dict == [
 ### Optional Entries
 ```cpl
 val tuple: (int, float, ?:str) = (3, 4.0);
-val nullish_string: str | null = tuple.2;
+val maybe_string: str? = tuple?.2;
 
 val record: (
 	alpha?:  int,
@@ -652,7 +660,7 @@ val record: (
 	bravo=   4.0,
 	charlie= "five",
 );
-val nullish_int: int | null = record.alpha;
+val maybe_int: int? = record?.alpha;
 ```
 
 
@@ -750,40 +758,40 @@ func my_function(x: int, y: float, z: str): bool {
 func func_implicit_return(x: int, y: float, z: str): bool
 	=> true;
 
-val result:     bool = my_function.(42, 4.2, "0.42");
-val call_named: bool = my_function.(42, z= "0.42", y= 4.2);
+val result:     bool = my_function(42, 4.2, "0.42");
+val call_named: bool = my_function(42, z= "0.42", y= 4.2);
 
 func return_void(): void {
-	print.("void function returns, but returns no value.");
+	print("void function returns, but returns no value.");
 	return;
 }
-val cannot_assign_void_function_call: void     = return_void.(); %> Error
-val cannot_assign_void_function_call: anything = return_void.(); %> Error
+val cannot_assign_void_function_call: void     = return_void(); %> Error
+val cannot_assign_void_function_call: anything = return_void(); %> Error
 
 func throws(): nothing {
-	throw Error.("function doesn’t even return at all.");
+	throw Exception("function doesn’t even return at all.");
 }
 
 func overloaded(x: int): void {
-	return print.("overload 1");
+	return print("overload 1");
 }
 func overloaded(y: int): void {
-	return print.("overload 2");
+	return print("overload 2");
 }
 func overloaded(z: str): void {
-	return print.("overload 3");
+	return print("overload 3");
 }
-overloaded.(0);    %> "overload 1"
-overloaded.(x= 1); %> "overload 1"
-overloaded.(y= 1); %> "overload 2"
-overloaded.("10"); %> "overload 3"
+overloaded(0);    %> "overload 1"
+overloaded(x= 1); %> "overload 1"
+overloaded(y= 1); %> "overload 2"
+overloaded("10"); %> "overload 3"
 
 val my_lambda: \(int, float, str) => bool = \(x, y, z) { return true; };
 val lambda_implicit_return: \(int, float, str) => bool = \(x, y, z) => true;
 
 func higher_order_function(fn: \() => bool): void {
 	fn; % lambdas can be referenced uncalled
-	val b: bool = fn.();
+	val b: bool = fn();
 }
 val higher_order_lambda: \(\() => bool) => void = higher_order_function; %> Error: uncalled named function
 ```
@@ -792,32 +800,32 @@ val higher_order_lambda: \(\() => bool) => void = higher_order_function; %> Erro
 ### Named Parameters & Arguments
 ```cpl
 func named_params(x: int, y: float, z: str): bool { return true; }
-named_params.(x= 42, y= 4.2, z= "0.42"); % valid
-named_params.(42, 4.2, "0.42");          % also valid
+named_params(x= 42, y= 4.2, z= "0.42"); % valid
+named_params(42, 4.2, "0.42");          % also valid
 
 val lambda_named_params: \(x: int, y: float, z: str) => bool = \(x, y, z) { return true; };
-lambda_named_params.(x= 42, y= 4.2, z= "0.42"); % valid
-lambda_named_params.(42, 4.2, "0.42");          % also valid
+lambda_named_params(x= 42, y= 4.2, z= "0.42"); % valid
+lambda_named_params(42, 4.2, "0.42");          % also valid
 
 func named_aliases(x= a: int, y= b: float, z= c: str): bool {
 	x; y; z; %> ReferenceErrors
 	a; b; c; % valid
 	return true;
 };
-named_aliases.(x= 42, y= 4.2, z= "0.42"); % valid
-named_aliases.(a= 42, b= 4.2, c= "0.42"); % invalid!
+named_aliases(x= 42, y= 4.2, z= "0.42"); % valid
+named_aliases(a= 42, b= 4.2, c= "0.42"); % invalid!
 
 val lambda_named_aliases: \(x: int, y: float, z: str) => bool = \(x= a, y= b, z= c) {
 	x; y; z; %> ReferenceErrors
 	a; b; c; % valid
 	return true;
 };
-lambda_named_aliases.(x= 42, y= 4.2, z= "0.42"); % valid
-lambda_named_aliases.(a= 42, b= 4.2, c= "0.42"); % invalid!
+lambda_named_aliases(x= 42, y= 4.2, z= "0.42"); % valid
+lambda_named_aliases(a= 42, b= 4.2, c= "0.42"); % invalid!
 
 val lambda_unnamed: \(int, float, str) => bool = \(x, y, z) { return true; };
-lambda_unnamed.(42, 4.2, "0.42");          % valid
-lambda_unnamed.(x= 42, y= 4.2, z= "0.42"); % invalid!
+lambda_unnamed(42, 4.2, "0.42");          % valid
+lambda_unnamed(x= 42, y= 4.2, z= "0.42"); % invalid!
 ```
 
 
@@ -825,10 +833,10 @@ lambda_unnamed.(x= 42, y= 4.2, z= "0.42"); % invalid!
 ```cpl
 val x: int = 42;
 
-f.(
+f(
 	44,
 	y= 43,
-	x$,    % x= x
+	$x,    % x= x
 );
 ```
 
@@ -839,7 +847,7 @@ func myFunction(
 	required: int,
 	optional1: int = default1,
 	optional2: int = default2,
-	optional3= opt3: int ?= default3,
+	optional3= opt3?: int = default3,
 ): void {
 	required;  % int
 	optional1; % int
@@ -849,12 +857,16 @@ func myFunction(
 }
 % typeof myFunction == "(required: int, optional1?: int, optional2?: int, optional3?: int) => void"
 
-myFunction.(a);                                % `myFunction.(a, default1, default2, default3)`
-myFunction.(a, b);                             % `myFunction.(a, b, default2, default3)`
-myFunction.(a, b, optional2= c);               % `myFunction.(a, b, c, default3)`
-myFunction.(a, b, optional3= d);               % `myFunction.(a, b, default2, d)`, but evaluates `d` before `default2`
-myFunction.(a, b, optional1= c);               % `myFunction.(a, c, default2, default3)`, but evaluates `b` before `c`, then discards `b`
-myFunction.(a, b, optional3= d, optional2= c); % `myFunction.(a, b, c, d)`, but evaluates `d` before `c`
+myFunction(a);                                % `myFunction(a, default1, default2, default3)`
+myFunction(a, b);                             % `myFunction(a, b, default2, default3)`
+myFunction(a, b, optional2= c);               % `myFunction(a, b, c, default3)`
+myFunction(a, b, optional3= d);               % `myFunction(a, b, default2, d)`, but evaluates `d` before `default2`
+myFunction(a, b, optional1= c);               % `myFunction(a, c, default2, default3)`, but evaluates `b` before `c`, then discards `b`
+myFunction(a, b, optional3= d, optional2= c); % `myFunction(a, b, c, d)`, but evaluates `d` before `c`
+
+func no_default_optionals(optional4?: int): void {
+	optional4; % Maybe[int]
+}
 ```
 
 
@@ -864,62 +876,64 @@ func my_function(x: int, y: float, z: str): bool {
 	return true;
 }
 
-val promise: Promise.<bool> = my_function...(42, 4.2, "0.42");
+val boolean: bool = my_function(42, 4.2, "0.42");
 
-val promise_shorthand: bool^ = promise; %: Promise.<bool>
+val future: Future[bool] = my_function..(42, 4.2, "0.42");
 
-promise != true;
-val awaited: bool = promise~~;
+val future_shorthand: bool^ = future; %: Future[bool]
+
+future != true;
+val awaited: bool = future~~;
 awaited == true;
 
-val call_and_await: bool = my_function...(42, 4.2, "0.42")~~;
+val call_and_await: bool = my_function..(42, 4.2, "0.42")~~;
 call_and_await == true;
 
-many.function~~.calls.().and...()~~.awaits.may~~.be...().chained.()~~;
+many.function~~.calls().and..()~~.awaits.may~~.be..().chained()~~;
 ```
 
 
 
 ## Type Functions (FUTURE)
 ```cpl
-typefunc Box<T> => (value: T);
-type S = Box.<int>;
-type R = Box.<T= int>;
+typefunc Box[T] => (value: T);
+type S = Box[int];
+type R = Box[T= int];
 
-typefunc Or.<A, B= Bravo ?= null> = A | Bravo;
-type U = Or.<int>;              %: int | null
-type V = Or.<B= float, A= int>; %: int | float
+typefunc Or[A, B= Bravo? = null] = A | Bravo;
+type U = Or[int];              %: int | null
+type V = Or[B= float, A= int]; %: int | float
 ```
 
 
 
 ## Generators (FUTURE)
 ```cpl
-val generator: Generator.<str> = Generator.<str>(\('yield', 'return') {
+val generator: Generator[str] = Generator[str](\('yield', 'return') {
 	val xx: int = 42 + 2;
-	'yield'.("""{{ xx }}""");
+	'yield'("""{{ xx }}""");
 
 	val yy: float = 4.2 * 2.0;
-	'yield'.("""{{ yy }}""");
+	'yield'("""{{ yy }}""");
 
-	'yield'.("""{{ "hello" }}{{ "hello" }}""");
+	'yield'("""{{ "hello" }}{{ "hello" }}""");
 
-	'return'.();
+	return 'return'();
 });
 
-val generator_shorthand: str* = generator; %: Generator.<str>
+val generator_shorthand: str* = generator; %: Generator[str]
 
 val xxx: (str?, bool) = (generator++, generator.done);
-xxx == (Some.<str>("44"), false);
+xxx == (Some[str]("44"), false);
 
 val yyy: (str?, bool) = (generator++, generator.done);
-yyy == (Some.<str>("8.4"), false);
+yyy == (Some[str]("8.4"), false);
 
 val zzz: (str?, bool) = (generator++, generator.done);
-zzz == (Some.<str>("hellohello"), false);
+zzz == (Some[str]("hellohello"), false);
 
 val last: (str?, bool) = (generator++, generator.done);
-last == (None.<str>(), true);
+last == (None[str](), true);
 
-many.function++.calls.().and.()++.nexts.may++.be.().chained.()++;
+many.function++.calls().and()++.nexts.may++.be().chained()++;
 ```
