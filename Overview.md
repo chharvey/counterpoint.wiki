@@ -750,44 +750,42 @@ expr == "value";
 
 
 
-## Functions (FUTURE)
+## Functions
 ```cpl
 func my_function(x: int, y: float, z: str): bool {
 	return true;
 }
-func func_implicit_return(x: int, y: float, z: str): bool
+func func_direct_return(x: int, y: float, z: str): bool
 	=> true;
 
-val result:     bool = my_function(42, 4.2, "0.42");
-val call_named: bool = my_function(42, z= "0.42", y= 4.2);
+val call: bool = my_function(42, 4.2, "0.42");
 
 func return_void(): void {
 	print("void function returns, but returns no value.");
 	return;
 }
-val cannot_assign_void_function_call: void     = return_void(); %> Error
-val cannot_assign_void_function_call: anything = return_void(); %> Error
+val cannot_assign_void_function_call: void     = return_void(); %> SyntaxError
+val cannot_assign_void_function_call: anything = return_void(); %> TypeError
 
-func throws(): nothing {
-	throw Exception("function doesn’t even return at all.");
+func panics(): nothing {
+	panic Exception("function doesn’t even return at all.");
 }
 
 func overloaded(x: int): void {
 	return print("overload 1");
 }
-func overloaded(y: int): void {
+func overloaded($y: int): void {
 	return print("overload 2");
 }
 func overloaded(z: str): void {
 	return print("overload 3");
 }
 overloaded(0);    %> "overload 1"
-overloaded(x= 1); %> "overload 1"
 overloaded(y= 1); %> "overload 2"
 overloaded("10"); %> "overload 3"
 
 val my_lambda: \(int, float, str) => bool = \(x, y, z) { return true; };
-val lambda_implicit_return: \(int, float, str) => bool = \(x, y, z) => true;
+val lambda_direct_return: \(int, float, str) => bool = \(x, y, z) => true;
 
 func higher_order_function(fn: \() => bool): void {
 	fn; % lambdas can be referenced uncalled
@@ -799,33 +797,27 @@ val higher_order_lambda: \(\() => bool) => void = higher_order_function; %> Erro
 
 ### Named Parameters & Arguments
 ```cpl
-func named_params(x: int, y: float, z: str): bool { return true; }
-named_params(x= 42, y= 4.2, z= "0.42"); % valid
-named_params(42, 4.2, "0.42");          % also valid
+func named_params($x: int, $y: float, $z: str): bool { return true; }
+named_params(x= 42, y= 4.2, z= "0.42");
 
-val lambda_named_params: \(x: int, y: float, z: str) => bool = \(x, y, z) { return true; };
-lambda_named_params(x= 42, y= 4.2, z= "0.42"); % valid
-lambda_named_params(42, 4.2, "0.42");          % also valid
+val lambda_named_params: \(x: int, y: float, z: str) => bool = \($x, $y, $z) { return true; };
+lambda_named_params(x= 42, y= 4.2, z= "0.42");
 
 func named_aliases(x= a: int, y= b: float, z= c: str): bool {
 	x; y; z; %> ReferenceErrors
 	a; b; c; % valid
 	return true;
 };
-named_aliases(x= 42, y= 4.2, z= "0.42"); % valid
-named_aliases(a= 42, b= 4.2, c= "0.42"); % invalid!
+named_aliases(x= 42, y= 4.2, z= "0.42");
+named_aliases(a= 42, b= 4.2, c= "0.42"); %> TypeError
 
 val lambda_named_aliases: \(x: int, y: float, z: str) => bool = \(x= a, y= b, z= c) {
 	x; y; z; %> ReferenceErrors
 	a; b; c; % valid
 	return true;
 };
-lambda_named_aliases(x= 42, y= 4.2, z= "0.42"); % valid
-lambda_named_aliases(a= 42, b= 4.2, c= "0.42"); % invalid!
-
-val lambda_unnamed: \(int, float, str) => bool = \(x, y, z) { return true; };
-lambda_unnamed(42, 4.2, "0.42");          % valid
-lambda_unnamed(x= 42, y= 4.2, z= "0.42"); % invalid!
+lambda_named_aliases(x= 42, y= 4.2, z= "0.42");
+lambda_named_aliases(a= 42, b= 4.2, c= "0.42"); %> TypeError
 ```
 
 
@@ -845,28 +837,25 @@ f(
 ```cpl
 func myFunction(
 	required: int,
-	optional1: int = default1,
-	optional2: int = default2,
+	optional1?: int = default1,
+	optional2?: int = default2,
 	optional3= opt3?: int = default3,
+	$optional4?: int;
 ): void {
-	required;  % int
-	optional1; % int
-	optional2; % int
+	required;  %: int
+	optional1; %: int
+	optional2; %: int
 	optional3; %> ReferenceError
-	opt3;      % int
+	opt3;      %: int
+	optional4; %: Maybe[int]
 }
-% typeof myFunction == "(required: int, optional1?: int, optional2?: int, optional3?: int) => void"
+% typeof myFunction == "(required: int, optional1?: int, optional2?: int, optional3?: int, optional4?: int) => void"
 
-myFunction(a);                                % `myFunction(a, default1, default2, default3)`
-myFunction(a, b);                             % `myFunction(a, b, default2, default3)`
-myFunction(a, b, optional2= c);               % `myFunction(a, b, c, default3)`
-myFunction(a, b, optional3= d);               % `myFunction(a, b, default2, d)`, but evaluates `d` before `default2`
-myFunction(a, b, optional1= c);               % `myFunction(a, c, default2, default3)`, but evaluates `b` before `c`, then discards `b`
-myFunction(a, b, optional3= d, optional2= c); % `myFunction(a, b, c, d)`, but evaluates `d` before `c`
-
-func no_default_optionals(optional4?: int): void {
-	optional4; % Maybe[int]
-}
+myFunction(a);                                % `myFunction(a, default1, default2, optional3= default3, optional4= None[int]())`
+myFunction(a, b);                             % `myFunction(a, b, default2, optional3= default3, , optional4= None[int]())`
+myFunction(a, b, optional3= d);               % `myFunction(a, b, default2, optional3= d, optional4= None[int]())`
+myFunction(a, b, optional3= d, optional4= e); % `myFunction(a, b, default2, optional3= d, optional4= Some[int](e))`, but evaluates `d` and `e` before wrapping `e` in `Some`
+myFunction(a, b, optional4= e, optional3= d); % `myFunction(a, b, default2, optional3= d, optional4= Some[int](e))`, but evaluates `e` before `d`, then wraps `e` in `Some`
 ```
 
 
